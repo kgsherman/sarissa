@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/mli.gdshader" id="1_ccpi1"]
+
+[resource]
+resource_name = "mli_silver_fine"
+render_priority = 0
+shader = ExtResource("1_ccpi1")
+shader_parameter/u_base = Color(0.935741, 0.935741, 0.92607486, 1)
+shader_parameter/u_metal = null
+shader_parameter/u_rough = 0.22
+shader_parameter/u_crinkle = 0.5
+shader_parameter/u_scale = 3.0
+shader_parameter/u_dark = null

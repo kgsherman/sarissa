@@ -1,0 +1,12 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/cloth.gdshader" id="1_2xo24"]
+
+[resource]
+resource_name = "beta_cloth"
+render_priority = 0
+shader = ExtResource("1_2xo24")
+shader_parameter/u_base = null
+shader_parameter/u_rough = null
+shader_parameter/u_quilt = null
+shader_parameter/u_quilt_rot = Basis(0.6465221, -0.3963861, 0.6518338, 0.7482877, 0.49588966, -0.4406349, -0.14857608, 0.77263933, 0.6172144)

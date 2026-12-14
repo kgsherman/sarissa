@@ -1,0 +1,23 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/layered.gdshader" id="1_b1qsx"]
+
+[resource]
+resource_name = "steel_satin"
+render_priority = 0
+shader = ExtResource("1_b1qsx")
+shader_parameter/u_base = Color(0.76737565, 0.76737565, 0.77970624, 1)
+shader_parameter/u_metal = 1.0
+shader_parameter/u_rough = 0.42
+shader_parameter/u_var = 0.06
+shader_parameter/u_tint = Color(0.76737565, 0.76737565, 0.77970624, 1)
+shader_parameter/u_tint_amt = 0.0
+shader_parameter/u_blotch = Color(0.694361, 0.6651851, 0.60971165, 1)
+shader_parameter/u_blotch_amt = 0.25
+shader_parameter/u_blotch_stretch = null
+shader_parameter/u_mottle = 0.05
+shader_parameter/u_smudge = 0.12
+shader_parameter/u_rvar = 0.06
+shader_parameter/u_grain = 0.14
+shader_parameter/u_grain_stretch = null
+shader_parameter/u_bands = null

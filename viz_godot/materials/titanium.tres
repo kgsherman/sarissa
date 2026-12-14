@@ -1,0 +1,23 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/layered.gdshader" id="1_8jo7k"]
+
+[resource]
+resource_name = "titanium"
+render_priority = 0
+shader = ExtResource("1_8jo7k")
+shader_parameter/u_base = Color(0.6799757, 0.6651851, 0.64995646, 1)
+shader_parameter/u_metal = 1.0
+shader_parameter/u_rough = 0.38
+shader_parameter/u_var = 0.06
+shader_parameter/u_tint = Color(0.735357, 0.6651851, 0.54685426, 1)
+shader_parameter/u_tint_amt = 0.5
+shader_parameter/u_blotch = Color(0.6180314, 0.58383155, 0.7083697, 1)
+shader_parameter/u_blotch_amt = 0.4
+shader_parameter/u_blotch_stretch = null
+shader_parameter/u_mottle = 0.05
+shader_parameter/u_smudge = 0.1
+shader_parameter/u_rvar = null
+shader_parameter/u_grain = 0.1
+shader_parameter/u_grain_stretch = 14.0
+shader_parameter/u_bands = null

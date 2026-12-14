@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/tile.gdshader" id="1_vgeeg"]
+
+[resource]
+resource_name = "tile"
+render_priority = 0
+shader = ExtResource("1_vgeeg")
+shader_parameter/u_base = Color(0.20598418, 0.20598418, 0.22091636, 1)
+shader_parameter/u_metal = null
+shader_parameter/u_rough = 0.62
+shader_parameter/u_period = 0.16
+shader_parameter/u_width = 0.008
+shader_parameter/u_tile_var = null

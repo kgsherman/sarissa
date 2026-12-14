@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/mli.gdshader" id="1_uyne5"]
+
+[resource]
+resource_name = "kapton"
+render_priority = 0
+shader = ExtResource("1_uyne5")
+shader_parameter/u_base = Color(0.9063318, 0.7152409, 0.3133042, 1)
+shader_parameter/u_metal = 0.75
+shader_parameter/u_rough = 0.26
+shader_parameter/u_crinkle = 0.45
+shader_parameter/u_scale = 2.5
+shader_parameter/u_dark = 0.2

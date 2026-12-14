@@ -1,0 +1,24 @@
+# Rendered stills: about 680 MB, and the scripts regenerate them
+# (warship/scripts/render_all.sh, warship_detailed/scripts/render_all.sh).
+# A few are kept, as JPEGs, in images/.
+warship/renders/
+warship_detailed/renders/
+
+# Blender backups and Python caches
+*.blend1
+__pycache__/
+
+# three.js viewer
+viz/node_modules/
+viz/dist/
+viz/shots/
+
+# Godot viewer: import cache, intermediate exports from Blender, web export output, local tool paths
+viz_godot/.godot/
+viz_godot/source/*.glb
+viz_godot/build/
+viz_godot/tools/local.env
+
+# editor and assistant settings
+.claude/
+.vscode/

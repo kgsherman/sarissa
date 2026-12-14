@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/hot.gdshader" id="1_dedso"]
+
+[resource]
+resource_name = "cc_fin"
+render_priority = 0
+shader = ExtResource("1_dedso")
+shader_parameter/u_base = Color(0.18974829, 0.18974829, 0.19641912, 1)
+shader_parameter/u_rough = null
+shader_parameter/u_t_root = 1250.0
+shader_parameter/u_t_tip = 1000.0
+shader_parameter/u_strength = 0.06
+shader_parameter/u_fins = true

@@ -1,0 +1,7 @@
+# Godot's import cache
+.godot/
+# intermediate GLB exports from Blender (tools/build_all.sh regenerates them)
+source/*.glb
+# web export output
+build/
+*.tmp

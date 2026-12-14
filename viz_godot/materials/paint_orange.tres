@@ -1,0 +1,23 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/layered.gdshader" id="1_mdxsp"]
+
+[resource]
+resource_name = "paint_orange"
+render_priority = 0
+shader = ExtResource("1_mdxsp")
+shader_parameter/u_base = Color(0.9063318, 0.5563933, 0.18974829, 1)
+shader_parameter/u_metal = null
+shader_parameter/u_rough = 0.55
+shader_parameter/u_var = 0.05
+shader_parameter/u_tint = Color(0.9063318, 0.5563933, 0.18974829, 1)
+shader_parameter/u_tint_amt = 0.0
+shader_parameter/u_blotch = Color(0.9063318, 0.5563933, 0.18974829, 1)
+shader_parameter/u_blotch_amt = 0.0
+shader_parameter/u_blotch_stretch = null
+shader_parameter/u_mottle = 0.08
+shader_parameter/u_smudge = null
+shader_parameter/u_rvar = null
+shader_parameter/u_grain = null
+shader_parameter/u_grain_stretch = null
+shader_parameter/u_bands = null

@@ -1,0 +1,23 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/layered.gdshader" id="1_4brbr"]
+
+[resource]
+resource_name = "rubber"
+render_priority = 0
+shader = ExtResource("1_4brbr")
+shader_parameter/u_base = Color(0.16007765, 0.16007765, 0.17184411, 1)
+shader_parameter/u_metal = null
+shader_parameter/u_rough = 0.62
+shader_parameter/u_var = 0.1
+shader_parameter/u_tint = Color(0.16007765, 0.16007765, 0.17184411, 1)
+shader_parameter/u_tint_amt = 0.0
+shader_parameter/u_blotch = Color(0.16007765, 0.16007765, 0.17184411, 1)
+shader_parameter/u_blotch_amt = 0.0
+shader_parameter/u_blotch_stretch = null
+shader_parameter/u_mottle = 0.2
+shader_parameter/u_smudge = 0.1
+shader_parameter/u_rvar = null
+shader_parameter/u_grain = 0.6
+shader_parameter/u_grain_stretch = null
+shader_parameter/u_bands = null

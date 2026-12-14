@@ -1,0 +1,6 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+resource_name = "stencil_white"
+albedo_color = Color(0.9309246, 0.9309246, 0.92119145, 1)
+roughness = 0.6

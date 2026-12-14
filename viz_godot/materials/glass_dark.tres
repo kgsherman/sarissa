@@ -1,0 +1,10 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/glass.gdshader" id="1_hh845"]
+
+[resource]
+resource_name = "glass_dark"
+render_priority = 0
+shader = ExtResource("1_hh845")
+shader_parameter/u_base = Color(0.050708726, 0.050708726, 0.07016479, 1)
+shader_parameter/u_film = null

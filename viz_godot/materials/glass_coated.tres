@@ -1,0 +1,10 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/glass.gdshader" id="1_epueu"]
+
+[resource]
+resource_name = "glass_coated"
+render_priority = 0
+shader = ExtResource("1_epueu")
+shader_parameter/u_base = Color(0.09985284, 0.07016479, 0.15170372, 1)
+shader_parameter/u_film = 310.0

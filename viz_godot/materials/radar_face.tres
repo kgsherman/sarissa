@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/tile.gdshader" id="1_4knrr"]
+
+[resource]
+resource_name = "radar_face"
+render_priority = 0
+shader = ExtResource("1_4knrr")
+shader_parameter/u_base = Color(0.36556464, 0.38109186, 0.37342674, 1)
+shader_parameter/u_metal = null
+shader_parameter/u_rough = 0.55
+shader_parameter/u_period = 0.055
+shader_parameter/u_width = 0.005
+shader_parameter/u_tile_var = 0.06

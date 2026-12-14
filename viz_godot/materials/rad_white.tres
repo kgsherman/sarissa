@@ -1,0 +1,23 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/layered.gdshader" id="1_5xvsd"]
+
+[resource]
+resource_name = "rad_white"
+render_priority = 0
+shader = ExtResource("1_5xvsd")
+shader_parameter/u_base = Color(0.9063318, 0.9063318, 0.8962439, 1)
+shader_parameter/u_metal = null
+shader_parameter/u_rough = 0.72
+shader_parameter/u_var = 0.06
+shader_parameter/u_tint = Color(0.8756056, 0.8433892, 0.7611122, 1)
+shader_parameter/u_tint_amt = 0.5
+shader_parameter/u_blotch = Color(0.7977378, 0.7611122, 0.6799757, 1)
+shader_parameter/u_blotch_amt = 0.45
+shader_parameter/u_blotch_stretch = null
+shader_parameter/u_mottle = 0.07
+shader_parameter/u_smudge = 0.07
+shader_parameter/u_rvar = null
+shader_parameter/u_grain = 0.06
+shader_parameter/u_grain_stretch = null
+shader_parameter/u_bands = null

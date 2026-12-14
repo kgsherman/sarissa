@@ -1,0 +1,23 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/layered.gdshader" id="1_7pir0"]
+
+[resource]
+resource_name = "g10"
+render_priority = 0
+shader = ExtResource("1_7pir0")
+shader_parameter/u_base = Color(0.58383155, 0.64995646, 0.4100209, 1)
+shader_parameter/u_metal = null
+shader_parameter/u_rough = 0.42
+shader_parameter/u_var = 0.08
+shader_parameter/u_tint = Color(0.58383155, 0.64995646, 0.4100209, 1)
+shader_parameter/u_tint_amt = 0.0
+shader_parameter/u_blotch = Color(0.6651851, 0.6342527, 0.4100209, 1)
+shader_parameter/u_blotch_amt = 0.4
+shader_parameter/u_blotch_stretch = null
+shader_parameter/u_mottle = 0.1
+shader_parameter/u_smudge = 0.1
+shader_parameter/u_rvar = null
+shader_parameter/u_grain = 0.2
+shader_parameter/u_grain_stretch = 6.0
+shader_parameter/u_bands = null

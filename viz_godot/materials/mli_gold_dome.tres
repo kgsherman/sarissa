@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/mli.gdshader" id="1_g6rqr"]
+
+[resource]
+resource_name = "mli_gold_dome"
+render_priority = 0
+shader = ExtResource("1_g6rqr")
+shader_parameter/u_base = Color(0.97769153, 0.7977378, 0.43662706, 1)
+shader_parameter/u_metal = null
+shader_parameter/u_rough = 0.2
+shader_parameter/u_crinkle = 0.95
+shader_parameter/u_scale = 1.5
+shader_parameter/u_dark = 0.32

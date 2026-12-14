@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/mli.gdshader" id="1_rnm3n"]
+
+[resource]
+resource_name = "mli_fine"
+render_priority = 0
+shader = ExtResource("1_rnm3n")
+shader_parameter/u_base = Color(0.9639762, 0.80946815, 0.50638646, 1)
+shader_parameter/u_metal = null
+shader_parameter/u_rough = 0.2
+shader_parameter/u_crinkle = 0.5
+shader_parameter/u_scale = 3.0
+shader_parameter/u_dark = null

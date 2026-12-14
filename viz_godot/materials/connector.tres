@@ -1,0 +1,23 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/layered.gdshader" id="1_cbi1a"]
+
+[resource]
+resource_name = "connector"
+render_priority = 0
+shader = ExtResource("1_cbi1a")
+shader_parameter/u_base = Color(0.33183005, 0.3491902, 0.3133042, 1)
+shader_parameter/u_metal = 1.0
+shader_parameter/u_rough = 0.4
+shader_parameter/u_var = 0.06
+shader_parameter/u_tint = Color(0.33183005, 0.3491902, 0.3133042, 1)
+shader_parameter/u_tint_amt = 0.0
+shader_parameter/u_blotch = Color(0.33183005, 0.3491902, 0.3133042, 1)
+shader_parameter/u_blotch_amt = 0.0
+shader_parameter/u_blotch_stretch = null
+shader_parameter/u_mottle = 0.08
+shader_parameter/u_smudge = 0.1
+shader_parameter/u_rvar = null
+shader_parameter/u_grain = 0.1
+shader_parameter/u_grain_stretch = null
+shader_parameter/u_bands = null

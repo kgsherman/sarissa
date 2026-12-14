@@ -1,0 +1,112 @@
+:root {
+  --bg: rgba(12, 15, 20, 0.78);
+  --line: rgba(255, 255, 255, 0.10);
+  --text: #e9edf2;
+  --dim: #98a2b0;
+  --accent: #ff9a3d;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #000;
+  color: var(--text);
+  font: 13px/1.45 "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+}
+
+#view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; outline: none; }
+
+.panel {
+  position: fixed;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+#panel-left { top: 16px; left: 16px; width: 250px; padding: 14px 16px 10px; }
+#panel-right { top: 16px; right: 16px; width: 270px; padding: 4px 16px 10px; }
+
+h1 { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: 0.01em; }
+h2 { margin: 12px 0 6px; font-size: 11px; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; color: var(--dim); }
+.sub { margin: 2px 0 12px; color: var(--dim); }
+
+.seg { display: flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; margin-bottom: 12px; }
+.seg button { flex: 1; border: 0; border-radius: 0; background: transparent; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button.on { background: var(--accent); color: #17110a; font-weight: 600; }
+
+button {
+  font: inherit;
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+button:hover { background: rgba(255, 255, 255, 0.13); }
+button.on:hover { background: var(--accent); }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; }
+dt { color: var(--dim); white-space: nowrap; }
+dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+dd.diff { color: var(--accent); }
+dl .rule { grid-column: 1 / -1; height: 1px; background: var(--line); margin: 5px 0; }
+
+section { padding-bottom: 6px; }
+section + section { border-top: 1px solid var(--line); }
+.row { display: flex; align-items: center; gap: 10px; margin: 6px 0; }
+.row label { width: 30px; color: var(--dim); }
+.row input[type="range"] { flex: 1; min-width: 0; accent-color: var(--accent); }
+.val { width: 40px; text-align: right; font-variant-numeric: tabular-nums; color: var(--dim); }
+.hint { color: var(--dim); }
+.chk { display: flex; align-items: center; gap: 8px; margin: 5px 0; cursor: pointer; }
+.chk input { accent-color: var(--accent); width: 15px; height: 15px; margin: 0; }
+
+#views {
+  left: 50%; bottom: 16px; transform: translateX(-50%);
+  display: flex; gap: 4px; padding: 5px; max-width: calc(100vw - 32px); overflow-x: auto;
+}
+#views button { border-color: transparent; background: transparent; white-space: nowrap; }
+#views button:hover { background: rgba(255, 255, 255, 0.12); }
+#views button.on { background: rgba(255, 255, 255, 0.16); }
+
+#part { left: 16px; bottom: 16px; max-width: 340px; padding: 9px 13px; }
+#part b { display: block; font-weight: 600; }
+#part span { color: var(--dim); }
+
+#help { position: fixed; right: 18px; bottom: 22px; color: rgba(255, 255, 255, 0.42); font-size: 12px; pointer-events: none; }
+
+#loading {
+  position: fixed; inset: 0; display: grid; place-items: center; background: #000; z-index: 10;
+  transition: opacity 0.5s ease;
+}
+#loading.done { opacity: 0; pointer-events: none; }
+#loading.overlay { background: rgba(0, 0, 0, 0.55); }
+.load-box { width: 280px; text-align: center; }
+.load-title { font-size: 19px; font-weight: 600; margin-bottom: 4px; }
+.load-msg { color: var(--dim); margin-bottom: 14px; min-height: 1.4em; }
+.load-bar { height: 3px; background: rgba(255, 255, 255, 0.12); border-radius: 2px; overflow: hidden; }
+#load-fill { height: 100%; width: 0%; background: var(--accent); transition: width 0.15s linear; }
+
+#toggle-ui {
+  position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
+  font-size: 12px; padding: 4px 11px; background: var(--bg); color: var(--dim);
+}
+#toggle-ui:hover { color: var(--text); background: var(--bg); }
+body.bare #panel-left, body.bare #panel-right, body.bare #help { display: none; }
+
+@media (max-width: 1150px) {
+  #help { display: none; }
+}
+@media (max-width: 900px) {
+  #panel-left { width: 220px; }
+  #panel-right { width: 240px; }
+  #part { bottom: 70px; }
+}

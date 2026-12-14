@@ -1,0 +1,9 @@
+# Text files keep LF line endings on every machine (the shell scripts break with CRLF).
+* text=auto eol=lf
+
+*.blend binary
+*.glb binary
+*.scn binary
+*.zip binary
+*.jpg binary
+*.png binary

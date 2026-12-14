@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/hot.gdshader" id="1_wn2bc"]
+
+[resource]
+resource_name = "cc_pipe"
+render_priority = 0
+shader = ExtResource("1_wn2bc")
+shader_parameter/u_base = Color(0.22658293, 0.22658293, 0.2347951, 1)
+shader_parameter/u_rough = 0.6
+shader_parameter/u_t_root = 1400.0
+shader_parameter/u_t_tip = 1080.0
+shader_parameter/u_strength = 0.16
+shader_parameter/u_fins = false
