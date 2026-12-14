@@ -7,6 +7,7 @@
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 
 html, body {
   margin: 0;
@@ -60,7 +61,7 @@ dd.diff { color: var(--accent); }
 dl .rule { grid-column: 1 / -1; height: 1px; background: var(--line); margin: 5px 0; }
 
 section { padding-bottom: 6px; }
-section + section { border-top: 1px solid var(--line); }
+section + section, #controls section, #controls + section { border-top: 1px solid var(--line); }
 .row { display: flex; align-items: center; gap: 10px; margin: 6px 0; }
 .row label { width: 30px; color: var(--dim); }
 .row input[type="range"] { flex: 1; min-width: 0; accent-color: var(--accent); }

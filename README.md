@@ -37,22 +37,27 @@ aperture, 64 cold-ejected missiles, four point-defence guns and four point-defen
 
 ## What is here
 
-| Folder | What it is |
+| Path | What it is |
 |---|---|
-| `warship_detailed/` | The ship: Python scripts that build it in Blender 5.3, the design document (`DESIGN.md`: rationale, numbers, sources), and the two saved `.blend` files |
-| `warship/` | The first, simpler version of the ship, kept for reference |
+| `ships/sarissa/` | The ship: its definition (`ship.py`), the design document (`DESIGN.md`: rationale, numbers, sources) and a saved `.blend` per variant |
+| `shipkit/` | The kit the ship is built from: mesh toolkit, material library, parts library. See `shipkit/README.md` |
+| `DESIGN_LANGUAGE.md` | The rules that make a ship belong to this family, for designing others |
+| `ships/example_tender/` | A second, small ship made from the same parts, as an example to copy |
+| `tools/` | Build, render and export scripts (headless Blender 5.3) |
 | `viz_godot/` | The viewer as a Godot 4.7 project. Its web export is the live site |
 | `viz/` | The same viewer in three.js |
+| `warship/` | The first, simpler version of the ship, kept for reference |
 | `images/` | A few stills |
+| `CLAUDE.md` | Working notes for an AI assistant picking the project up |
 
 The full sets of rendered stills (about 680 MB) are not in the repository. The render scripts
 regenerate them.
 
 ## Rebuilding
 
-- **The ship and its stills:** `warship_detailed/DESIGN.md`, section 7, lists the scripts.
-  `sh warship_detailed/scripts/render_all.sh all 2` builds and renders the standard ship, `all 3` the
-  long-range one. Needs Blender 5.3.
+- **The ship and its stills:** `sh tools/render_all.sh sarissa all` builds and renders the standard
+  ship, `sh tools/render_all.sh sarissa all long` the long-range one. Needs Blender 5.3.
+  `shipkit/README.md` lists the other tools.
 - **The Godot viewer and the site:** `sh viz_godot/tools/build_all.sh` re-exports the models and rebuilds
   the web export; `sh viz_godot/tools/deploy_pages.sh` publishes it. See `viz_godot/README.md`.
 - **The three.js viewer:** `npm install` and `npm run dev` in `viz/`. See `viz/README.md`.

@@ -3,16 +3,15 @@ extends SceneTree
 ##
 ##   godot --headless --path <this project> --script res://tools/build_ships.gd
 ##
-## Reads   source/materials.json, source/sarissa_standard.glb, source/sarissa_long.glb
-##         (written by Blender: see tools/build_all.sh)
+## Reads   source/ships.json (the manifest: which ships and variants), source/materials.json and one
+##         source/<ship>_<variant>.glb per variant (all written by tools/build_all.sh)
 ## Writes  materials/<name>.tres        one material per Blender material
-##         ships/sarissa_<variant>.scn  the regrouped ship; scripts/ship.gd explains the layout
+##         ships/<ship>_<variant>.scn   the regrouped ship; scripts/ship.gd explains the layout
+##         ships/ships.json             the manifest, for the viewer to read at run time
 
 const Materials := preload("res://scripts/materials.gd")
 const ShipScript := preload("res://scripts/ship.gd")
 
-const VARIANTS := {"standard": "sarissa_standard", "long": "sarissa_long"}
-const POSEABLE := ["LaserTurret_Roll", "LaserTurret_Nod"]
 
 
 func _init() -> void:
@@ -33,13 +32,25 @@ func _build_all() -> bool:
 	var lib := Materials.build_library(json["materials"], "res://materials")
 	print("INFO materials: %d saved to res://materials" % lib.size())
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://ships"))
-	for key: String in VARIANTS:
-		if not _build_ship(key, src + VARIANTS[key] + ".glb", lib):
-			return false
+	var manifest_text := FileAccess.get_file_as_string(src + "ships.json")
+	var manifest: Variant = JSON.parse_string(manifest_text)
+	if not (manifest is Dictionary) or not manifest.has("ships"):
+		push_error("source/ships.json is missing or not a manifest: run tools/build_all.sh")
+		return false
+	for ship: Dictionary in manifest.ships:
+		for variant: Dictionary in ship.variants:
+			var poseable := PackedStringArray()
+			for c: Dictionary in variant.controls:
+				poseable.append(c.node)
+			if not _build_ship(variant.model, src + variant.model + ".glb", lib, poseable):
+				return false
+	var out := FileAccess.open("res://ships/ships.json", FileAccess.WRITE)
+	out.store_string(manifest_text)
+	out.close()
 	return true
 
 
-func _build_ship(key: String, glb: String, lib: Dictionary) -> bool:
+func _build_ship(key: String, glb: String, lib: Dictionary, poseable: PackedStringArray) -> bool:
 	var t0 := Time.get_ticks_msec()
 	var doc := GLTFDocument.new()
 	var state := GLTFState.new()
@@ -53,7 +64,7 @@ func _build_ship(key: String, glb: String, lib: Dictionary) -> bool:
 		return false
 	skeleton.name = "Skeleton"
 	var ship := Node3D.new()
-	ship.name = "Sarissa_" + key
+	ship.name = key.to_pascal_case()
 	ship.add_child(skeleton)
 
 	# ---- animation: one clip; its first key is stowed, its last is deployed ---------------------
@@ -78,12 +89,12 @@ func _build_ship(key: String, glb: String, lib: Dictionary) -> bool:
 				t_max = maxf(t_max, anim.track_get_key_time(i, anim.track_get_key_count(i) - 1))
 		if t_min == INF:
 			t_min = 0.0
-	for n: String in POSEABLE:
+	for n: String in poseable:
 		var node := skeleton.find_child(n, true, false)
 		if node != null:
 			moving[node] = true
 		else:
-			push_warning("%s: no node called %s; the turret controls will do nothing" % [key, n])
+			push_warning("%s: no node called %s; that pose control will do nothing" % [key, n])
 
 	# ---- collect the meshes ---------------------------------------------------------------------------
 	var meshes: Array[MeshInstance3D] = []
@@ -226,6 +237,7 @@ func _build_ship(key: String, glb: String, lib: Dictionary) -> bool:
 	ship.set_meta("box", box)
 	ship.set_meta("t_min", t_min)
 	ship.set_meta("t_max", t_max)
+	ship.set_meta("poseable", poseable)
 	var stats := {
 		"objects": meshes.size(), "instanced_groups": n_inst, "instanced_copies": n_inst_copies,
 		"merged_meshes": merge.size(), "moving_singles": n_singles, "triangles": triangles,
@@ -238,7 +250,7 @@ func _build_ship(key: String, glb: String, lib: Dictionary) -> bool:
 	if err != OK:
 		push_error("Could not pack %s (error %d)" % [key, err])
 		return false
-	var out := "res://ships/sarissa_%s.scn" % key
+	var out := "res://ships/%s.scn" % key
 	err = ResourceSaver.save(packed, out, ResourceSaver.FLAG_COMPRESS)
 	if err != OK:
 		push_error("Could not save %s (error %d)" % [out, err])

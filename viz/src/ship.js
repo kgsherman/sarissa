@@ -15,7 +15,6 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 const loader = new GLTFLoader();
 loader.setMeshoptDecoder(MeshoptDecoder);
 
-const POSEABLE = ['LaserTurret_Roll', 'LaserTurret_Nod'];
 const EMPTY = new THREE.BufferGeometry();
 const ATTRS = ['position', 'normal', '_island'];
 
@@ -37,7 +36,8 @@ function normaliseGeometry(g) {
   }
 }
 
-export async function loadShip(url, materials, onProgress) {
+/** `poseable`: names of nodes the viewer may turn (the ship's controls), so their parts stay movable. */
+export async function loadShip(url, materials, onProgress, poseable = []) {
   const gltf = await loader.loadAsync(url, (e) => onProgress?.(e.loaded, e.total || e.loaded));
   const root = gltf.scene;
   root.name = 'ShipSkeleton';
@@ -56,7 +56,7 @@ export async function loadShip(url, materials, onProgress) {
     tMin = Math.min(tMin, t.times[0]);
     tMax = Math.max(tMax, t.times[t.times.length - 1]);
   }
-  for (const n of POSEABLE) if (byName.has(n)) moving.add(byName.get(n));
+  for (const n of poseable) if (byName.has(n)) moving.add(byName.get(n));
   const isDynamic = (o) => {
     for (let p = o; p && p !== root.parent; p = p.parent) if (moving.has(p)) return true;
     return false;
@@ -169,20 +169,21 @@ export async function loadShip(url, materials, onProgress) {
   }
   /** 0 = radiators stowed, 1 = deployed. */
   function setDeploy(f) {
-    action.time = tMin + THREE.MathUtils.clamp(f, 0, 1) * (tMax - tMin);
-    mixer.update(0);
+    if (tracks.length) {                                  // a ship with nothing that folds has no clip
+      action.time = tMin + THREE.MathUtils.clamp(f, 0, 1) * (tMax - tMin);
+      mixer.update(0);
+    }
     refresh();
   }
 
   const rest = new Map();
-  for (const n of POSEABLE) if (byName.has(n)) rest.set(n, byName.get(n).quaternion.clone());
-  const qTmp = new THREE.Quaternion();
-  const AX = new THREE.Vector3(1, 0, 0), AZ = new THREE.Vector3(0, 0, 1);
-  /** Turns the main turret away from its exported pose, in radians. */
-  function setTurret(rollDelta, nodDelta) {
-    const roll = byName.get('LaserTurret_Roll'), nod = byName.get('LaserTurret_Nod');
-    if (roll) roll.quaternion.copy(rest.get('LaserTurret_Roll')).multiply(qTmp.setFromAxisAngle(AX, rollDelta));
-    if (nod) nod.quaternion.copy(rest.get('LaserTurret_Nod')).multiply(qTmp.setFromAxisAngle(AZ, nodDelta));
+  for (const n of poseable) if (byName.has(n)) rest.set(n, byName.get(n).quaternion.clone());
+  const qTmp = new THREE.Quaternion(), vTmp = new THREE.Vector3();
+  /** Turns a poseable node away from its exported pose: `angle` radians about its own `axis`. */
+  function setControl(node, axis, angle) {
+    const o = byName.get(node);
+    if (!o || !rest.has(node)) return;
+    o.quaternion.copy(rest.get(node)).multiply(qTmp.setFromAxisAngle(vTmp.set(axis[0], axis[1], axis[2]).normalize(), angle));
     refresh();
   }
 
@@ -217,5 +218,5 @@ export async function loadShip(url, materials, onProgress) {
   }
 
   const stats = { objects: meshes.length, instanced: nInst, merged: toMerge.size, singles: nSingles, triangles: Math.round(triangles) };
-  return { root, display, box, pickables, setDeploy, setTurret, nameOfHit, stats };
+  return { root, display, box, pickables, setDeploy, setControl, nameOfHit, stats };
 }

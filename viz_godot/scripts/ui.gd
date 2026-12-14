@@ -2,10 +2,11 @@ extends CanvasLayer
 ## The viewer's panels, built in code: variant and specifications on the left, controls on the right,
 ## camera views along the bottom. It only reports what the user did; scripts/main.gd acts on it.
 
+signal ship_selected(key: String)
 signal variant_selected(key: String)
 signal deploy_dragged(value: float)
 signal deploy_pressed
-signal turret_changed(roll: float, nod: float)
+signal control_changed(node_name: String, degrees: float)
 signal option_toggled(key: String, on: bool)
 signal view_selected(index: int)
 
@@ -29,17 +30,23 @@ var _views_panel: PanelContainer
 var _views_scroll: ScrollContainer
 var _views_row: HBoxContainer
 var _view_buttons: Array[Button] = []
+var _title: Label
+var _tagline: Label
+var _ship_frame: Control
+var _ship_seg: HBoxContainer
+var _variant_frame: Control
+var _variant_seg: HBoxContainer
 var _variant_buttons := {}
+var _radiators: Control
+var _controls_box: VBoxContainer
+var _control_sliders := {}        # node name -> [HSlider, Label]
+var _loading_title: Label
 var _specs_diff: GridContainer
 var _specs_common: GridContainer
 var _deploy: HSlider
 var _deploy_val: Label
 var _deploy_state: Label
 var _deploy_button: Button
-var _roll: HSlider
-var _roll_val: Label
-var _nod: HSlider
-var _nod_val: Label
 var _checks := {}
 var _part: PanelContainer
 var _part_title: Label
@@ -232,32 +239,54 @@ func _build_left() -> void:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 2)
 	panel.add_child(v)
-	v.add_child(_label("Sarissa-class ACS", TEXT, 17, true))
-	v.add_child(_label("Uncrewed fusion-drive warship", DIM))
+	_title = _label("", TEXT, 17, true)
+	_tagline = _label("", DIM)
+	v.add_child(_title)
+	v.add_child(_tagline)
 	v.add_child(_gap(8))
-
-	var seg_frame := PanelContainer.new()
-	seg_frame.add_theme_stylebox_override("panel", _box(Color(0, 0, 0, 0), LINE, 8, 2.0, 2.0))
-	var seg := HBoxContainer.new()
-	seg.add_theme_constant_override("separation", 2)
-	seg_frame.add_child(seg)
-	var group := ButtonGroup.new()
-	for item: Array in [["standard", "Standard"], ["long", "Long-range"]]:
-		var b := _button(item[1], "SegButton")
-		b.toggle_mode = true
-		b.button_group = group
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.pressed.connect(func() -> void: variant_selected.emit(item[0]))
-		seg.add_child(b)
-		_variant_buttons[item[0]] = b
-	v.add_child(seg_frame)
-	v.add_child(_gap(8))
+	for which in 2:                                   # a switch for the ship, then one for its variant
+		var frame := PanelContainer.new()
+		frame.add_theme_stylebox_override("panel", _box(Color(0, 0, 0, 0), LINE, 8, 2.0, 2.0))
+		var seg := HBoxContainer.new()
+		seg.add_theme_constant_override("separation", 2)
+		frame.add_child(seg)
+		var holder := VBoxContainer.new()
+		holder.add_theme_constant_override("separation", 0)
+		holder.add_child(frame)
+		holder.add_child(_gap(8))
+		holder.visible = false
+		v.add_child(holder)
+		if which == 0:
+			_ship_frame = holder
+			_ship_seg = seg
+		else:
+			_variant_frame = holder
+			_variant_seg = seg
 
 	_specs_diff = _grid()
 	v.add_child(_specs_diff)
 	v.add_child(HSeparator.new())
 	_specs_common = _grid()
 	v.add_child(_specs_common)
+
+
+## Fills a segmented switch with [key, label] items and returns its buttons by key.
+func _fill_segment(seg: HBoxContainer, items: Array, selected: String, picked: Callable) -> Dictionary:
+	for c in seg.get_children():
+		seg.remove_child(c)
+		c.queue_free()
+	var buttons := {}
+	var group := ButtonGroup.new()
+	for item: Array in items:
+		var b := _button(item[1], "SegButton")
+		b.toggle_mode = true
+		b.button_group = group
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.set_pressed_no_signal(item[0] == selected)
+		b.pressed.connect(func() -> void: picked.call(item[0]))
+		seg.add_child(b)
+		buttons[item[0]] = b
+	return buttons
 
 
 func _grid() -> GridContainer:
@@ -299,7 +328,11 @@ func _build_right() -> void:
 	v.add_theme_constant_override("separation", 5)
 	panel.add_child(v)
 
-	v.add_child(_heading("Radiators"))
+	var rad := VBoxContainer.new()                    # shown only for ships whose radiators fold
+	rad.add_theme_constant_override("separation", 5)
+	v.add_child(rad)
+	_radiators = rad
+	rad.add_child(_heading("Radiators"))
 	var r1 := HBoxContainer.new()
 	r1.add_theme_constant_override("separation", 10)
 	_deploy = _slider(0.0, 1.0, 0.001, 1.0)
@@ -307,7 +340,7 @@ func _build_right() -> void:
 	_deploy_val = _value_label("100%")
 	r1.add_child(_deploy)
 	r1.add_child(_deploy_val)
-	v.add_child(r1)
+	rad.add_child(r1)
 	var r2 := HBoxContainer.new()
 	r2.add_theme_constant_override("separation", 10)
 	_deploy_button = _button("Stow")
@@ -316,20 +349,12 @@ func _build_right() -> void:
 	_deploy_state = _label("Cruise: deployed and hot", DIM)
 	r2.add_child(_deploy_button)
 	r2.add_child(_deploy_state)
-	v.add_child(r2)
-	v.add_child(HSeparator.new())
+	rad.add_child(r2)
+	rad.add_child(HSeparator.new())
 
-	v.add_child(_heading("Main laser turret"))
-	_roll = _slider(0.0, 360.0, 1.0, 104.0)
-	_roll_val = _value_label("104°")
-	v.add_child(_slider_row("Roll", _roll, _roll_val))
-	_nod = _slider(-95.0, 95.0, 1.0, 43.0)
-	_nod_val = _value_label("43°")
-	v.add_child(_slider_row("Nod", _nod, _nod_val))
-	var emit_turret := func(_x: float) -> void: turret_changed.emit(_roll.value, _nod.value)
-	_roll.value_changed.connect(emit_turret)
-	_nod.value_changed.connect(emit_turret)
-	v.add_child(HSeparator.new())
+	_controls_box = VBoxContainer.new()               # one section per group of pose controls (set_controls)
+	_controls_box.add_theme_constant_override("separation", 5)
+	v.add_child(_controls_box)
 
 	v.add_child(_heading("Display"))
 	for opt: Array in OPTIONS:
@@ -369,6 +394,10 @@ func _build_views() -> void:
 
 ## Fills the row of camera view buttons.
 func set_views(names: PackedStringArray) -> void:
+	for b in _view_buttons:
+		_views_row.remove_child(b)
+		b.queue_free()
+	_view_buttons.clear()
 	for i in names.size():
 		var b := _button(names[i], "ViewButton")
 		b.toggle_mode = true
@@ -422,9 +451,9 @@ func _build_loading() -> void:
 	v.custom_minimum_size.x = 280.0
 	v.add_theme_constant_override("separation", 4)
 	centre.add_child(v)
-	var title := _label("Sarissa-class ACS", TEXT, 19, true)
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	v.add_child(title)
+	_loading_title = _label("", TEXT, 19, true)
+	_loading_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(_loading_title)
 	_loading_msg = _label("Loading model", DIM)
 	_loading_msg.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_loading_msg.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -469,11 +498,56 @@ func _place_part() -> void:
 
 # ---- state the main script pushes in --------------------------------------------------------------------
 
-func set_variant(key: String, diff_rows: Array, common_rows: Array) -> void:
+## The ship on show, and the switch between ships (items are [key, name]; hidden when there is only one).
+func set_ship(key: String, ship_name: String, tagline: String, ships: Array) -> void:
+	_title.text = ship_name
+	_tagline.text = tagline
+	_loading_title.text = ship_name
+	_fill_segment(_ship_seg, ships, key, func(k: String) -> void: ship_selected.emit(k))
+	_ship_frame.visible = ships.size() > 1
+
+
+## The variants of the ship on show (items are [key, label]; hidden when there is only one).
+func set_variants(items: Array) -> void:
+	_variant_buttons = _fill_segment(_variant_seg, items, "", func(k: String) -> void: variant_selected.emit(k))
+	_variant_frame.visible = items.size() > 1
+
+
+func set_variant(key: String, diff_rows: Array, common_rows: Array, folds: bool) -> void:
 	for k: String in _variant_buttons:
 		(_variant_buttons[k] as Button).set_pressed_no_signal(k == key)
 	_fill_grid(_specs_diff, diff_rows, ACCENT)
 	_fill_grid(_specs_common, common_rows, TEXT)
+	_radiators.visible = folds
+
+
+## The pose controls of the variant on show: one section per group, one slider per control.
+## `controls` are the manifest's entries; `values` maps node name to degrees.
+func set_controls(controls: Array, values: Dictionary) -> void:
+	for c in _controls_box.get_children():
+		_controls_box.remove_child(c)
+		c.queue_free()
+	_control_sliders.clear()
+	var group := ""
+	for c: Dictionary in controls:
+		if c.group != group:
+			group = c.group
+			_controls_box.add_child(_heading(group))
+		var slider := _slider(float(c.min), float(c.max), 1.0, float(values.get(c.node, c.rest)))
+		var value := _value_label("")
+		var node_name: String = c.node
+		slider.value_changed.connect(func(x: float) -> void: control_changed.emit(node_name, x))
+		_controls_box.add_child(_slider_row(c.label, slider, value))
+		_control_sliders[node_name] = [slider, value]
+	if not controls.is_empty():
+		_controls_box.add_child(HSeparator.new())
+	_controls_box.visible = not controls.is_empty()
+
+
+func set_control(node_name: String, degrees: float) -> void:
+	if _control_sliders.has(node_name):
+		(_control_sliders[node_name][0] as HSlider).set_value_no_signal(degrees)
+		(_control_sliders[node_name][1] as Label).text = "%d°" % roundi(degrees)
 
 
 func set_deploy(value: float, goal: float) -> void:
@@ -481,13 +555,6 @@ func set_deploy(value: float, goal: float) -> void:
 	_deploy_val.text = "%d%%" % roundi(value * 100.0)
 	_deploy_state.text = "Cruise: deployed and hot" if value > 0.985 else ("Combat: stowed behind armour" if value < 0.015 else "Folding")
 	_deploy_button.text = "Stow" if goal > 0.5 else "Deploy"
-
-
-func set_turret(roll: float, nod: float) -> void:
-	_roll.set_value_no_signal(roll)
-	_nod.set_value_no_signal(nod)
-	_roll_val.text = "%d°" % roundi(roll)
-	_nod_val.text = "%d°" % roundi(nod)
 
 
 func set_option(key: String, on: bool) -> void:

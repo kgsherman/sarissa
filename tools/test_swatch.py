@@ -2,8 +2,8 @@
 import sys, os, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy
-from shipgen import geo, mats, scene as sc
-from shipgen.geo import MB
+from shipkit import geo, mats, scene as sc
+from shipkit.geo import MB
 
 out = sys.argv[sys.argv.index("--") + 1] if "--" in sys.argv else "swatch.png"
 s = sc.reset()

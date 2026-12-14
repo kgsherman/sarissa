@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Sarissa-class ACS viewer</title>
+  <title>Ship viewer</title>
   <link rel="stylesheet" href="/src/style.css" />
 </head>
 <body>
@@ -11,24 +11,22 @@
 
   <div id="loading">
     <div class="load-box">
-      <div class="load-title">Sarissa-class ACS</div>
+      <div class="load-title" id="load-title">Loading</div>
       <div class="load-msg" id="load-msg">Loading model</div>
       <div class="load-bar"><div id="load-fill"></div></div>
     </div>
   </div>
 
   <aside id="panel-left" class="panel">
-    <h1>Sarissa-class ACS</h1>
-    <p class="sub">Uncrewed fusion-drive warship</p>
-    <div class="seg" id="variant" role="group" aria-label="Variant">
-      <button data-variant="standard" class="on">Standard</button>
-      <button data-variant="long">Long-range</button>
-    </div>
+    <h1 id="ship-name"></h1>
+    <p class="sub" id="ship-tagline"></p>
+    <div class="seg" id="ship" role="group" aria-label="Ship" hidden></div>
+    <div class="seg" id="variant" role="group" aria-label="Variant" hidden></div>
     <dl id="specs"></dl>
   </aside>
 
   <aside id="panel-right" class="panel">
-    <section>
+    <section id="sec-radiators">
       <h2>Radiators</h2>
       <div class="row">
         <input type="range" id="deploy" min="0" max="1" step="0.001" value="1" aria-label="Radiator deployment" />
@@ -39,11 +37,7 @@
         <span class="hint" id="deploy-state">Cruise: deployed and hot</span>
       </div>
     </section>
-    <section>
-      <h2>Main laser turret</h2>
-      <div class="row"><label for="roll">Roll</label><input type="range" id="roll" min="0" max="360" step="1" value="104" /><span class="val" id="roll-val">104°</span></div>
-      <div class="row"><label for="nod">Nod</label><input type="range" id="nod" min="-95" max="95" step="1" value="43" /><span class="val" id="nod-val">43°</span></div>
-    </section>
+    <div id="controls"></div>
     <section>
       <h2>Display</h2>
       <label class="chk"><input type="checkbox" id="opt-plume" checked /> Engine burning</label>

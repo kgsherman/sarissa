@@ -26,14 +26,14 @@ and open http://localhost:8060/. It is a single-threaded build, so any static we
 - Drag to orbit, right-drag (or Shift-drag, or two fingers) to pan, scroll or pinch to zoom toward the cursor.
 - **Variant** switches between the two ships; the camera stays on the same part.
 - **Radiators** folds and deploys them, by slider or by button (nine seconds). They glow only when deployed.
-- **Main laser turret** rolls and nods the turret.
-- The row of **views** at the bottom moves the camera to ten set positions.
+- **Main laser turret** rolls and nods the turret (any ship's pose controls appear here).
+- The row of **views** at the bottom moves the camera to set positions.
 - Click a part to see what it is.
 - **Display** turns the exhaust, the Earth, contact shading and a slow orbit on or off.
 - **Hide panels**, or the H key, clears the screen for a clean view.
 
 The page address accepts start-up options, for example
-`http://localhost:8060/?variant=long&view=Tanks&deploy=0&bare=1`. The same options work on the desktop
+`http://localhost:8060/?variant=long&view=Tanks&deploy=0&pose=Roll:250&bare=1`. The same options work on the desktop
 after `--`. The list is at the top of `scripts/main.gd`.
 
 ## How it is put together
@@ -44,14 +44,14 @@ can use in a browser. The desktop build uses it too, so both look the same.
 | Path | What it is |
 |---|---|
 | `main.tscn`, `scripts/main.gd` | The scene: sky, sun, camera, exhaust, and the wiring between panels and ship |
-| `scripts/ship.gd` | One loaded ship: radiator animation, turret pose, part picking |
+| `scripts/ship.gd` | One loaded ship: radiator animation, pose controls, part picking |
 | `scripts/orbit_camera.gd` | Camera controls |
 | `scripts/ui.gd` | The panels, built in code with a theme |
-| `scripts/parts.gd` | Names and descriptions shown when a part is clicked |
+| `scripts/parts.gd` | Looks up the name and description shown when a part is clicked |
 | `scripts/materials.gd` | Turns the Blender material parameters into Godot materials (used by the build) |
 | `shaders/` | Surface shaders (paint and metal, foil, cloth, carbon, radiators, tiles, stripes, glass), the Earth sky, the exhaust |
 | `materials/*.tres` | One material per Blender material. Generated, but they open in the editor for tuning |
-| `ships/*.scn` | The two ships. Generated |
+| `ships/*.scn`, `ships/ships.json` | The ships and the manifest that describes them. Generated |
 | `source/` | Blender's exports that the ships are built from (about 110 MB; safe to delete, the build recreates them) |
 | `tools/` | Build script, ship builder, local web server, and the web export template |
 | `build/web/` | The web export (not committed; `tools/build_all.sh web` makes it) |
@@ -69,7 +69,7 @@ MultiMeshes look empty: their instances are filled in when the scene starts.
 
 ## Rebuilding
 
-After a change to the ship (the `.blend` files in `../warship_detailed`), or to scripts and shaders:
+After a change to a ship (the saved `.blend` files in `../ships/<ship>/`), or to scripts and shaders:
 
 ```
 sh viz_godot/tools/build_all.sh          # everything: Blender export, ship scenes, web export (about 20 s)
@@ -83,7 +83,12 @@ GitHub Pages serves.
 The scripts run `godot` and `blender` from the PATH; to point them at particular installs, set `GODOT`
 and `BLENDER` or put the two assignments in `tools/local.env` (see the top of `tools/build_all.sh`).
 
-The Blender step uses `../viz/tools/export_glb.py` with its `--godot` switch, which writes uncompressed
+`SHIPS="sarissa example_tender" sh viz_godot/tools/build_all.sh` shows more than one ship; the default is
+the Sarissa alone. The viewer has no ship-specific code: names, variants, specifications, views, part
+descriptions and pose controls come from `ships/ships.json`, the manifest gathered from the ship
+definitions.
+
+The Blender step uses `../tools/export_glb.py` with its `--godot` switch, which writes uncompressed
 GLBs with the random number in the UVs (Godot's importer cannot read meshopt compression or custom
 vertex attributes). Edits to `materials/*.tres` are overwritten by the `ships` step; lasting changes
 belong in the ship's material definitions or in `scripts/materials.gd`.

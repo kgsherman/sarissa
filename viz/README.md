@@ -40,17 +40,21 @@ tracing.
 
 ## Updating the models
 
-After changing the ship and re-saving its `.blend` (in `warship_detailed/`, via `scripts/render_all.sh`):
+After changing a ship and re-saving its `.blend` (`sh tools/render_all.sh <ship>`, or `tools/build.py --save auto`):
 
 ```
-sh viz/tools/export_all.sh
+sh viz/tools/export_all.sh              # the Sarissa
+sh viz/tools/export_all.sh sarissa example_tender   # or any list of ships
 ```
 
-This needs Blender 5.3 at its default Windows path. It writes `sarissa_standard.glb`,
-`sarissa_long.glb` and `materials.json` to `public/models/`. Each material in the GLB files carries a
+This needs Blender 5.3 at its default Windows path (or `BLENDER`). For every saved variant of each ship
+it writes a GLB to `public/models/`, plus `materials.json` and `ships.json`. `ships.json` is the
+manifest: names, variants, specifications, camera views, part descriptions and pose controls, gathered
+from the ship definitions by `tools/viewer_manifest.py`. The viewer has no ship-specific code; a new
+ship appears by being exported. Each material in the GLB files carries a
 plain base colour, metalness and roughness, so they also open in other glTF viewers that can read
 meshopt compression. Godot 4.7 cannot: the Godot viewer in `../viz_godot` gets its own uncompressed
-export from the same script, with the `--godot` switch (see `viz_godot/tools/build_all.sh`).
+export from the same script (`tools/export_glb.py`), with the `--godot` switch.
 
 Two details of the export that matter:
 - every mesh gets an `_ISLAND` vertex attribute, one random number per connected piece, which is what lets
@@ -80,6 +84,7 @@ built in; keep to them when editing `src/materials.js` or `fitFrustums()` in `sr
 | `src/ship.js` | Loads a GLB and regroups about 2,800 mesh primitives into about 350 draw calls (merged static parts, instanced repeats), drives the animation and the turret, resolves clicks to part names |
 | `src/materials.js` | Real-time versions of the ship's materials |
 | `src/sky.js` | Procedural Earth backdrop and the environment light baked from it |
-| `src/parts.js` | Part names and descriptions |
-| `tools/export_glb.py`, `tools/export_all.sh` | Blender export. `export_glb.py` is also used, with `--godot`, by the Godot viewer's build |
+| `src/parts.js` | Looks up a part's name and description in the manifest |
+| `src/panels.js` | Builds the ship-dependent parts of the panels from the manifest |
+| `tools/export_all.sh` | Exports ships with `../tools/export_glb.py` and writes the manifest |
 | `vite.config.js` | Dev server, plus a dev-only `/__shot` endpoint: `await sarissa.shot('name')` in the console saves the current frame to `shots/name.png` |

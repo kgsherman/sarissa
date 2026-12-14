@@ -10,6 +10,7 @@ import { createMaterialLibrary } from './materials.js';
 import { createSky } from './sky.js';
 import { loadShip } from './ship.js';
 import { describePart } from './parts.js';
+import { buildSegment, buildSpecs, buildControls, buildViews } from './panels.js';
 
 const BASE = import.meta.env.BASE_URL;
 const $ = (id) => document.getElementById(id);
@@ -18,22 +19,13 @@ const $ = (id) => document.getElementById(id);
 const SUN = new THREE.Vector3(0.45, 0.70, 0.55).normalize();   // toward the sun; same lighting as the stills
 const SUN_IRRADIANCE = 5.5;
 const GLOW = 1.25;
-const REST_ROLL = 104, REST_NOD = 43;                          // turret pose baked into the export, degrees
 
-const VARIANTS = {
-  standard: {
-    url: `${BASE}models/sarissa_standard.glb`,
-    specs: { Length: '125.9 m', Tanks: '14 × 69 m³', Hydrogen: '68 t', 'Loaded mass': '≈ 545 t', 'Cruise Δv': '≈ 13 km/s' },
-  },
-  long: {
-    url: `${BASE}models/sarissa_long.glb`,
-    specs: { Length: '141.4 m', Tanks: '21 × 69 m³', Hydrogen: '103 t', 'Loaded mass': '≈ 590 t', 'Cruise Δv': '≈ 19 km/s' },
-  },
-};
-const COMMON_SPECS = {
-  Diameter: '8.7 m', 'Radiator span': '28 m', Engine: 'D–He3 fusion, 750 MW', 'Main laser': '3 MW, 3 m aperture',
-  Missiles: '64, cold-ejected', 'Point defence': '4 guns, 4 lasers', Crew: 'none',
-};
+// Everything about the ships on show comes from models/ships.json, which tools/viewer_manifest.py
+// writes from the ship definitions: names, variants, specifications, camera views, part
+// descriptions and the things that can be posed. Nothing below is specific to one ship.
+let manifest = null;
+let shipDef = null;        // the ship on show: an entry of manifest.ships
+let variantDef = null;     // its variant on show
 
 // ---- renderer -------------------------------------------------------------------------------------------
 const canvas = $('view');
@@ -149,8 +141,8 @@ composer.addPass(new OutputPass());
 const materials = createMaterialLibrary({});
 let matParams = null;
 const ships = {};
-let current = null, currentKey = null;
-const state = { deploy: 1, deployGoal: 1, roll: REST_ROLL, nod: REST_NOD };
+let current = null;
+const state = { deploy: 1, deployGoal: 1, controls: {} };      // controls: node name -> degrees
 let dirty = true;
 let tween = null;
 const invalidate = () => { dirty = true; };
@@ -182,10 +174,13 @@ function applyDeploy() {
   $('btn-deploy').textContent = state.deployGoal > 0.5 ? 'Stow' : 'Deploy';
   invalidate();
 }
-function applyTurret() {
-  current?.setTurret(THREE.MathUtils.degToRad(state.roll - REST_ROLL), THREE.MathUtils.degToRad(state.nod - REST_NOD));
-  $('roll-val').textContent = `${Math.round(state.roll)}°`;
-  $('nod-val').textContent = `${Math.round(state.nod)}°`;
+function applyControls() {
+  for (const c of variantDef?.controls ?? []) {
+    const deg = state.controls[c.node] ?? c.rest;
+    current?.setControl(c.node, c.axis, THREE.MathUtils.degToRad(deg - c.rest));
+    const out = $('ctl-val-' + c.node);
+    if (out) out.textContent = `${Math.round(deg)}°`;
+  }
   invalidate();
 }
 
@@ -193,22 +188,9 @@ let lib = null;
 function materialLib() { return lib ?? materials; }
 
 // ---- views ---------------------------------------------------------------------------------------------------
-const VIEWS = [
-  { name: 'Three-quarter', fit: [129, 51, 96] },
-  { name: 'Stern', fit: [-120, 42, 84] },
-  { name: 'Side', fit: [0, 0.02, 1], margin: 0.16 },
-  { name: 'Top', fit: [0, 1, 0.0005], margin: 0.16 },
-  { name: 'Bow', pos: [162, 6, 9], tgt: [112, 0, 0], shift: 1 },
-  { name: 'Engine', pos: [-16, 10, 22], tgt: [9, 0, 0] },
-  { name: 'Radiators', pos: [33, 9, 34], tgt: [46, 0, 4] },
-  { name: 'Tanks', pos: [70, 14, 40], tgt: [83, 0, 0], shift: 0.5, back: 1 },
-  { name: 'Weapons', pos: [126, 15, 24], tgt: [104, 0, 0], shift: 1 },
-  { name: 'Turret', pos: [138, 7, 14], tgt: [122.5, 0, 0], shift: 1 },
-];
-
+// Whole-ship views give a direction to look from ("fit"); the rest are fixed cameras placed for this variant.
 function viewPose(view) {
   const box = current.box;
-  const dx = box.max.x - 126.36;                                  // extra length of the long-range ship
   if (view.fit) {
     // Fit the ship's bounding box in the frame from this direction, then slide the aim point until the
     // box is centred on screen, and repeat (the two depend on each other under perspective).
@@ -238,12 +220,7 @@ function viewPose(view) {
     }
     return { pos: tgt.clone().addScaledVector(v, d), tgt };
   }
-  const s = (view.shift ?? 0) * dx;
-  const pos = new THREE.Vector3(...view.pos), tgt = new THREE.Vector3(...view.tgt);
-  if (view.back) pos.sub(tgt).multiplyScalar(1 + 0.45 * dx / 15.45).add(tgt);   // a longer tank section needs more room
-  pos.x += s;
-  tgt.x += s;
-  return { pos, tgt };
+  return { pos: new THREE.Vector3(...view.pos), tgt: new THREE.Vector3(...view.tgt) };
 }
 
 function goToView(view, instant = false) {
@@ -259,12 +236,6 @@ function goToView(view, instant = false) {
   tween = { t: 0, p0: camera.position.clone(), t0: controls.target.clone(), p1: pos, t1: tgt };
 }
 
-for (const view of VIEWS) {
-  const b = document.createElement('button');
-  b.textContent = view.name;
-  b.addEventListener('click', () => current && goToView(view));
-  $('views').append(b);
-}
 // A preset stays highlighted until the user actually moves the camera (a click to identify a part does not count).
 let userMoving = false;
 controls.addEventListener('start', () => { tween = null; userMoving = true; });
@@ -274,62 +245,80 @@ controls.addEventListener('change', () => {
 });
 canvas.addEventListener('wheel', () => { for (const b of $('views').children) b.classList.remove('on'); }, { passive: true });
 
-// ---- variants -----------------------------------------------------------------------------------------------------
-function showSpecs(key) {
-  const dl = $('specs');
-  dl.replaceChildren();
-  const row = (k, v, diff) => {
-    const dt = document.createElement('dt'), dd = document.createElement('dd');
-    dt.textContent = k;
-    dd.textContent = v;
-    if (diff) dd.className = 'diff';
-    dl.append(dt, dd);
-  };
-  for (const [k, v] of Object.entries(VARIANTS[key].specs)) row(k, v, true);
-  const rule = document.createElement('div');
-  rule.className = 'rule';
-  dl.append(rule);
-  for (const [k, v] of Object.entries(COMMON_SPECS)) row(k, v, false);
+// ---- ships and variants -------------------------------------------------------------------------------------
+/** Where a point at x in one variant belongs in another: parts keep their names, so a point 30% of the
+ *  way along the tank section stays 30% of the way along it. */
+function mapStation(x, from, to) {
+  for (const [name, a, b] of from) {
+    if (x >= a && x <= b) {
+      const other = to.find((t) => t[0] === name);
+      if (other) return other[1] + (other[2] - other[1]) * (b > a ? (x - a) / (b - a) : 0);
+    }
+  }
+  const [f0, f1] = [from[0][1], from[from.length - 1][2]], [t0, t1] = [to[0][1], to[to.length - 1][2]];
+  return x < f0 ? t0 + (x - f0) : x > f1 ? t1 + (x - f1) : t0 + (t1 - t0) * (x - f0) / (f1 - f0);
 }
 
-async function showVariant(key) {
-  if (key === currentKey) return;
-  const first = current === null;
-  if (!ships[key]) {
+function showShip(key) {
+  shipDef = manifest.ships.find((s) => s.key === key) ?? manifest.ships[0];
+  $('ship-name').textContent = shipDef.name;
+  $('ship-tagline').textContent = shipDef.tagline;
+  $('load-title').textContent = shipDef.name;
+  document.title = `${shipDef.name} viewer`;
+  buildSegment($('ship'), manifest.ships.map((s) => [s.key, s.name]), shipDef.key, (k) => { if (k !== shipDef.key) showShip(k); });
+  $('ship').hidden = manifest.ships.length < 2;
+  buildSegment($('variant'), shipDef.variants.map((v) => [v.key, v.label]), null, (k) => showVariant(k));
+  $('variant').hidden = shipDef.variants.length < 2;
+  current = null;
+  return showVariant(shipDef.variants[0].key, true);
+}
+
+async function showVariant(key, newShip = false) {
+  const def = shipDef.variants.find((v) => v.key === key);
+  if (!def || (def === variantDef && !newShip)) return;
+  const first = Object.keys(ships).length === 0;
+  const fresh = first || newShip;
+  if (!ships[def.model]) {
     setLoading(first ? 'Loading model' : 'Loading the other variant', 0, !first);
     try {
       if (!matParams) {
         matParams = (await (await fetch(`${BASE}models/materials.json`)).json()).materials;
         lib = createMaterialLibrary(matParams);
       }
-      const ship = await loadShip(VARIANTS[key].url, lib, (a, b) => setLoading(first ? 'Loading model' : 'Loading the other variant', 0.9 * a / b, !first));
+      const poseable = def.controls.map((c) => c.node);
+      const ship = await loadShip(`${BASE}models/${def.model}.glb`, lib, (a, b) => setLoading(first ? 'Loading model' : 'Loading the other variant', 0.9 * a / b, !first), poseable);
       setLoading('Preparing', 0.95, !first);
       scene.add(ship.root, ship.display);
-      ships[key] = ship;
-      console.info(`[sarissa] ${key}:`, ship.stats);
+      ships[def.model] = ship;
+      console.info(`[viewer] ${def.model}:`, ship.stats);
     } catch (err) {
       console.error(err);
       $('load-msg').textContent = `Could not load the model: ${err.message}`;
       return;
     }
   }
-  for (const [k, s] of Object.entries(ships)) s.root.visible = s.display.visible = k === key;
-  const prev = current;
-  current = ships[key];
-  currentKey = key;
-  for (const b of $('variant').children) b.classList.toggle('on', b.dataset.variant === key);
-  showSpecs(key);
+  for (const [k, s] of Object.entries(ships)) s.root.visible = s.display.visible = k === def.model;
+  const prevDef = variantDef;
+  current = ships[def.model];
+  variantDef = def;
+  for (const b of $('variant').children) b.classList.toggle('on', b.dataset.key === def.key);
+  buildSpecs($('specs'), def.specs, shipDef.common_specs);
+  $('sec-radiators').hidden = !def.folds;
+  state.controls = Object.fromEntries(def.controls.map((c) => [c.node, state.controls[c.node] ?? c.rest]));
+  buildControls($('controls'), def.controls, state.controls, (node, deg) => { state.controls[node] = deg; applyControls(); });
+  const lit = [...$('views').children].find((b) => b.classList.contains('on'))?.textContent;
+  buildViews($('views'), def.views, (view) => current && goToView(view));
   applyDeploy();
-  applyTurret();
-  if (first) {
-    goToView(VIEWS[0], true);
-  } else if (prev) {
-    // keep looking at the same part of the ship: things ahead of the tanks moved with the nose
-    const shift = current.box.max.x - prev.box.max.x;
-    const f = THREE.MathUtils.clamp((controls.target.x - 67) / (prev.box.max.x - 30 - 67), 0, 1);
-    camera.position.x += shift * f;
-    controls.target.x += shift * f;
+  applyControls();
+  if (fresh) {
+    goToView(def.views[0], true);
+  } else if (prevDef) {
+    // keep looking at the same part of the ship
+    const shift = mapStation(controls.target.x, prevDef.stations, def.stations) - controls.target.x;
+    camera.position.x += shift;
+    controls.target.x += shift;
     controls.update();
+    for (const b of $('views').children) b.classList.toggle('on', b.textContent === lit);
   }
   $('part').hidden = true;
   // wait for one drawn frame, but never hold the overlay if the tab is in the background and frames are paused
@@ -337,10 +326,6 @@ async function showVariant(key) {
   doneLoading();
   invalidate();
 }
-$('variant').addEventListener('click', (e) => {
-  const key = e.target.dataset?.variant;
-  if (key) showVariant(key);
-});
 
 // ---- inputs ---------------------------------------------------------------------------------------------------------
 $('deploy').addEventListener('input', (e) => {
@@ -355,8 +340,6 @@ $('btn-deploy').addEventListener('click', () => {
   deployAnim = true;
   $('btn-deploy').textContent = state.deployGoal > 0.5 ? 'Stow' : 'Deploy';
 });
-$('roll').addEventListener('input', (e) => { state.roll = parseFloat(e.target.value); applyTurret(); });
-$('nod').addEventListener('input', (e) => { state.nod = parseFloat(e.target.value); applyTurret(); });
 $('opt-plume').addEventListener('change', (e) => { plume.visible = e.target.checked; invalidate(); });
 $('opt-earth').addEventListener('change', (e) => { scene.environment = sky.bake(e.target.checked); invalidate(); });
 $('opt-ao').addEventListener('change', (e) => { gtao.enabled = e.target.checked; invalidate(); });
@@ -386,7 +369,7 @@ canvas.addEventListener('pointerup', (e) => {
   const hit = raycaster.intersectObjects(current.pickables, false)[0];
   const el = $('part');
   if (!hit) { el.hidden = true; return; }
-  const [title, text] = describePart(current.nameOfHit(hit));
+  const [title, text] = describePart(current.nameOfHit(hit), shipDef.notes);
   el.replaceChildren();
   const b = document.createElement('b'), s = document.createElement('span');
   b.textContent = title;
@@ -488,14 +471,24 @@ renderer.setAnimationLoop(() => {
 });
 
 resize();
-showVariant('standard');
+(async () => {
+  try {
+    manifest = await (await fetch(`${BASE}models/ships.json`)).json();
+  } catch (err) {
+    $('load-msg').textContent = 'Could not load models/ships.json. Run tools/export_all.sh to export the ships.';
+    throw err;
+  }
+  const want = new URLSearchParams(location.search).get('ship');
+  await showShip(want ?? manifest.ships[0].key);
+})();
 
 // handy when poking at the scene from the console
-window.sarissa = { scene, camera, controls, renderer, composer, sky, plume, ships, state, sun, gtao, bloom, invalidate, VIEWS, goToView, showVariant };
+window.sarissa = { scene, camera, controls, renderer, composer, sky, plume, ships, state, sun, gtao, bloom, invalidate, goToView, showVariant, showShip,
+  get manifest() { return manifest; }, get views() { return variantDef?.views ?? []; } };
 if (import.meta.env.DEV) {
   // `await sarissa.shot('name')` renders the current view and saves it to viz/shots/name.png (dev server only)
   window.sarissa.shot = async (name, viewName) => {
-    if (viewName) goToView(VIEWS.find((v) => v.name === viewName), true);
+    if (viewName) goToView(variantDef.views.find((v) => v.name === viewName), true);
     fitFrustums();
     composer.render(0);
     const blob = await new Promise((r) => canvas.toBlob(r, 'image/png'));

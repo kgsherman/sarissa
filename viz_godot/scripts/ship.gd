@@ -8,12 +8,9 @@ extends Node3D
 ##   * parts that share a mesh become one MultiMesh, fixed (Inst_*) or re-posed here (Dyn_*);
 ##   * the few one-off moving parts (bay doors, the turret) stay as MeshInstance3D nodes.
 ## "Skeleton" is what is left of the original node tree: the nodes the radiator animation and the
-## turret controls drive. The Dyn_* instances copy their transforms from it.
+## pose controls drive. The Dyn_* instances copy their transforms from it.
 ##
 ## Instance transforms live in node metadata and are loaded into the MultiMeshes in _ready().
-
-const ROLL_NODE := "LaserTurret_Roll"
-const NOD_NODE := "LaserTurret_Nod"
 
 ## Bounding box with the radiators deployed, in ship space.
 var box := AABB()
@@ -22,10 +19,7 @@ var _player: AnimationPlayer
 var _t_min := 0.0
 var _t_max := 0.0
 var _dynamic: Array = []      # [MultiMesh, Array[Node3D], Transform3D] per Dyn_* group
-var _roll: Node3D
-var _nod: Node3D
-var _roll_rest := Quaternion.IDENTITY
-var _nod_rest := Quaternion.IDENTITY
+var _poseable := {}           # node name -> [Node3D, Quaternion as built]: the ship's pose controls
 
 # picking
 var _pick_static: Array = []  # [Mesh, PackedInt32Array first face of each part, PackedStringArray part names]
@@ -48,12 +42,10 @@ func _ready() -> void:
 			_pick_static.append([mi.mesh, mi.get_meta("starts"), mi.get_meta("names")])
 	if skeleton != null:
 		_collect_singles(skeleton)
-		_roll = skeleton.find_child(ROLL_NODE, true, false) as Node3D
-		_nod = skeleton.find_child(NOD_NODE, true, false) as Node3D
-		if _roll != null:
-			_roll_rest = _roll.quaternion
-		if _nod != null:
-			_nod_rest = _nod.quaternion
+		for node_name: String in get_meta("poseable", PackedStringArray()):
+			var node := skeleton.find_child(node_name, true, false) as Node3D
+			if node != null:
+				_poseable[node_name] = [node, node.quaternion]
 		var players := skeleton.find_children("*", "AnimationPlayer", true, false)
 		if not players.is_empty():
 			_player = players[0]
@@ -122,13 +114,12 @@ func set_deploy(f: float) -> void:
 	_refresh()
 
 
-## Turns the main turret away from its exported pose, in radians.
-func set_turret(roll_delta: float, nod_delta: float) -> void:
-	if _roll != null:
-		_roll.quaternion = _roll_rest * Quaternion(Vector3.RIGHT, roll_delta)
-	if _nod != null:
-		_nod.quaternion = _nod_rest * Quaternion(Vector3.BACK, nod_delta)
-	_refresh()
+## Turns a poseable node away from the pose it was built in: `angle` radians about its own `axis`.
+func set_control(node_name: String, axis: Vector3, angle: float) -> void:
+	if _poseable.has(node_name):
+		var node: Node3D = _poseable[node_name][0]
+		node.quaternion = (_poseable[node_name][1] as Quaternion) * Quaternion(axis.normalized(), angle)
+		_refresh()
 
 
 func _ray_mesh(mesh: Mesh) -> TriangleMesh:

@@ -7,11 +7,13 @@ half; each tank is a 2.6 m unit that any launcher can carry; and thrust goes thr
 rails, which line up with the skin of the weapons module, so the cryogenic tanks carry no primary
 load and hang from low-conductivity links."""
 import bpy
-from math import pi, sin, cos, tan, radians, sqrt
+from math import pi, sin, cos, tan, radians, sqrt, atan, atan2
 from mathutils import Vector, Matrix
 
-from .geo import MB, T, RX, RY, RZ, polar, radial_frame, X, Y, Z
-from .aft import X_SPINE_FWD, SPINE_HALF
+from ..geo import MB, T, RX, RY, RZ, S, polar, radial_frame, empty, instance, text_decal, fillet_path, tagged, X, Y, Z
+from .. import mats
+from ..ship import Part
+from .ref import *
 
 TR = 1.30                     # tank radius
 DOME_H = 0.90                 # dome height (elliptical, gored blanket)
@@ -26,6 +28,7 @@ OCT_RC = 3.5 / cos(pi / 8)    # corner radius of the weapons module behind the f
 TANK_PHI = [radians(60 * k) for k in range(6)]
 GAP_PHI = [radians(30 + 60 * k) for k in range(6)]
 LABEL_PSI = {0: 18, 60: 42, 120: 138, 180: 162, 240: 222, 300: 318}
+CLASS_WORD = "SARISSA"        # class name stencilled on every tank; TankCluster sets it from the ship
 TANK_VOLUME = pi * TR * TR * (BANK_LEN - 2 * DOME_H) + 2 * (2 / 3) * pi * TR * TR * DOME_H
 
 
@@ -157,7 +160,7 @@ def _tank(root, pt_deg, xa, xb, num):
         up = 1.0 if cos(psi) > 0 else -1.0                 # which way round the barrel is "up" for the lettering
         mb.text(f"RM / {num:02d}", 0.36, matrix=_up(radial_frame(psi + up * 0.11 / rt, xm, rt), psi),
                 mat='stencil_black', bend=rt, bold=0.03)
-        mb.text(f"SARISSA   LH2   {TANK_VOLUME:.0f} m3   20 K", 0.085,
+        mb.text(f"{CLASS_WORD}   LH2   {TANK_VOLUME:.0f} m3   20 K", 0.085,
                 matrix=_up(radial_frame(psi - up * 0.2 / rt, xm, rt), psi), mat='stencil_black', bend=rt)
         # colour chips mark fill, vent and sensor stations for the servicing arm's cameras
         for (dx_, dpsi, sx_, sy_, m_) in ((-course - 0.9, 0.12, 0.3, 0.13, 'paint_orange'),
@@ -415,3 +418,49 @@ def build(root):
     for a_deg in (60, 240):
         mb.light(radial_frame(radians(a_deg), (X_R1[0] + X_R1[1]) / 2, RIM_R + 0.01), mat='light_white')
     return mb.build(parent=root)
+
+
+class TankCluster(Part):
+    """Reaction-mass section: liquid-hydrogen tanks in banks of seven inside a cage of six rails.
+
+    banks: number of banks (2 on the standard reference ship, 3 on the long-range one); each adds 15.45 m.
+    Publishes the mounts PDLaser_1..4 (forward-most mid frame), CommDish_Dorsal and CommDish_Ventral
+    (aft-most mid frame) and ThrusterPod_Fwd1..4 (forward frame). Its aft adapter picks up the four
+    corners of a spine truss.
+
+    One per ship: the layout is module state (configure), shared with the frames it publishes."""
+    NAME = "Tanks"
+    X0 = X_SPINE_FWD
+    NOTES = [
+        [r"^RM_Tank_(\d+)", "Reaction-mass tank RM / %s", "69 m³ of liquid hydrogen at 20 K, 2.6 m across"],
+        [r"^TankCage_Frames", "Tank cage ring frame", "Carries the rails and tank cradles; mid frames mount the laser directors and dishes"],
+        [r"^TankCage_Rails", "Tank cage rail", "Six rails carry the thrust past the tanks, with propellant lines and cable raceways"],
+        [r"^TankCage_Plumbing", "Tank plumbing", "Feed and vent ring manifolds, cryocoolers, vent tees and the fill umbilical"],
+        [r"^TankCage_Adapter", "Tank section adapter", "Spine-to-cage struts, helium pressurant bottles and the main feed valve"],
+    ]
+
+    def __init__(self, banks=2, **kw):
+        super().__init__(**kw)
+        self.banks = banks
+        configure(banks)
+        self.LENGTH = X_RF[1] - X_SPINE_FWD
+        self.n_tanks = N_TANKS
+        self.volume = N_TANKS * TANK_VOLUME               # m3
+        self.hydrogen_t = self.volume * 0.0708            # tonnes of liquid hydrogen
+        self.extra_length = DX                            # compared with two banks
+
+    def build(self, ship, mount):
+        global CLASS_WORD
+        configure(self.banks)
+        CLASS_WORD = ship.class_word.upper()
+        build(mount)
+        for i, f in enumerate(pd_laser_frames()):
+            ship.mounts[f"PDLaser_{i + 1}"] = self.frame(f)
+        dorsal, ventral = dish_frames()
+        ship.mounts["CommDish_Dorsal"] = self.frame(dorsal)
+        ship.mounts["CommDish_Ventral"] = self.frame(ventral)
+        for i, f in enumerate(fwd_pod_frames()):
+            ship.mounts[f"ThrusterPod_Fwd{i + 1}"] = self.frame(f)
+        # stations of the mid ring frames, aft to forward, in ship coordinates (for cameras and views)
+        self.mid_frames = [self.station(_mid(fr)) for fr in MID_FRAMES]
+        ship.must_shadow("tank cage rim", self.station(X_R1[0]), RIM_R * self.scale)

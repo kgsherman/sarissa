@@ -11,6 +11,14 @@ from mathutils import Matrix, Vector
 
 from . import mats
 
+NAME_TAG = ""      # appended to the name of every object made while it is set (see Ship.add)
+
+
+def tagged(name):
+    """The name an object gets right now: `name`, plus the tag of the part being built if it has one."""
+    return name + NAME_TAG
+
+
 X = Vector((1, 0, 0))
 Y = Vector((0, 1, 0))
 Z = Vector((0, 0, 1))
@@ -119,7 +127,7 @@ class MB:
     """Accumulates primitives into one mesh. Each primitive is its own island."""
 
     def __init__(self, name):
-        self.name = name
+        self.name = tagged(name)
         self.bm = bmesh.new()
         self.mats = []
         self.stack = [Matrix.Identity(4)]
@@ -706,7 +714,7 @@ class MB:
 
 
 def empty(name, parent=None, matrix=None, size=0.5):
-    e = bpy.data.objects.new(name, None)
+    e = bpy.data.objects.new(tagged(name), None)
     e.empty_display_size = size
     bpy.context.scene.collection.objects.link(e)
     if parent is not None:
@@ -718,7 +726,7 @@ def empty(name, parent=None, matrix=None, size=0.5):
 
 def instance(src, name, parent=None, matrix=None):
     """Linked duplicate (shares mesh data)."""
-    o = bpy.data.objects.new(name, src.data)
+    o = bpy.data.objects.new(tagged(name), src.data)
     bpy.context.scene.collection.objects.link(o)
     if parent is not None:
         o.parent = parent

@@ -1,0 +1,379 @@
+{
+ "ship": "sarissa",
+ "name": "Sarissa-class ACS",
+ "tagline": "Uncrewed fusion-drive warship",
+ "variant": "long",
+ "label": "Long-range",
+ "specs": [
+  [
+   "Length",
+   "141.4 m"
+  ],
+  [
+   "Tanks",
+   "21 × 69 m³"
+  ],
+  [
+   "Hydrogen",
+   "103 t"
+  ],
+  [
+   "Loaded mass",
+   "≈ 590 t"
+  ],
+  [
+   "Cruise Δv",
+   "≈ 19 km/s"
+  ]
+ ],
+ "common_specs": [
+  [
+   "Diameter",
+   "8.7 m"
+  ],
+  [
+   "Radiator span",
+   "28 m"
+  ],
+  [
+   "Engine",
+   "D–He3 fusion, 750 MW"
+  ],
+  [
+   "Main laser",
+   "3 MW, 3 m aperture"
+  ],
+  [
+   "Missiles",
+   "64, cold-ejected"
+  ],
+  [
+   "Point defence",
+   "4 guns, 4 lasers"
+  ],
+  [
+   "Crew",
+   "none"
+  ]
+ ],
+ "length": 141.39,
+ "bounds": [
+  [
+   0.424,
+   -15.035,
+   -8.622
+  ],
+  [
+   141.809,
+   15.035,
+   8.701
+  ]
+ ],
+ "stations": [
+  [
+   "Engine",
+   0.0,
+   19.0
+  ],
+  [
+   "ShadowShield",
+   19.0,
+   21.0
+  ],
+  [
+   "PowerModule",
+   21.0,
+   30.5
+  ],
+  [
+   "Spine",
+   30.5,
+   64.1
+  ],
+  [
+   "Tanks",
+   64.1,
+   113.35
+  ],
+  [
+   "WeaponsModule",
+   113.45,
+   126.45
+  ],
+  [
+   "ForwardBus",
+   126.45,
+   134.45
+  ],
+  [
+   "LaserTurret",
+   134.45,
+   141.85
+  ]
+ ],
+ "views": [
+  {
+   "name": "Three-quarter",
+   "fit": [
+    129,
+    -96,
+    51
+   ]
+  },
+  {
+   "name": "Stern",
+   "fit": [
+    -120,
+    -84,
+    42
+   ]
+  },
+  {
+   "name": "Side",
+   "fit": [
+    0,
+    -1,
+    0.02
+   ],
+   "margin": 0.16
+  },
+  {
+   "name": "Top",
+   "fit": [
+    0,
+    -0.0005,
+    1
+   ],
+   "margin": 0.16
+  },
+  {
+   "name": "Bow",
+   "pos": [
+    177.45,
+    -9,
+    6
+   ],
+   "tgt": [
+    127.45,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Engine",
+   "pos": [
+    -16,
+    -22,
+    10
+   ],
+   "tgt": [
+    9,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Radiators",
+   "pos": [
+    33,
+    -34,
+    9
+   ],
+   "tgt": [
+    46,
+    -4,
+    0
+   ]
+  },
+  {
+   "name": "Tanks",
+   "pos": [
+    71.875,
+    -58.0,
+    20.3
+   ],
+   "tgt": [
+    90.725,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Weapons",
+   "pos": [
+    141.45,
+    -24,
+    15
+   ],
+   "tgt": [
+    119.45,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Turret",
+   "pos": [
+    153.45,
+    -14,
+    7
+   ],
+   "tgt": [
+    137.95,
+    0,
+    0
+   ]
+  }
+ ],
+ "notes": [
+  [
+   "^MagneticNozzle",
+   "Magnetic nozzle",
+   "Three superconducting coil hoops instead of a bell; the plasma never touches metal"
+  ],
+  [
+   "^Engine",
+   "Fusion engine",
+   "750 MW linear D–He3 field-reversed machine: vacuum vessel, solenoid cryostats, RF heating antennas"
+  ],
+  [
+   "^ShadowShield",
+   "Shadow shield",
+   "7 m disc, tungsten aft and lithium hydride forward; everything ahead of it sits in its shadow"
+  ],
+  [
+   "^PowerModule",
+   "Power and heat-sink module",
+   "Four closed-Brayton turbo-alternators and six lithium heat-sink drums"
+  ],
+  [
+   "^Spine",
+   "Spine truss",
+   "2.6 m square truss carrying the radiator bays, the coolant mains and the servicing arm"
+  ],
+  [
+   "^MainRad_[PS]\\d+_Panel",
+   "Main radiator panel",
+   "Carbon–carbon heat-pipe panel running at about 1,250 K"
+  ],
+  [
+   "^MainRad_[PS]\\d+_Arm",
+   "Radiator scissor arm",
+   "Scissor arm that folds the panel stack, as on the ISS radiators"
+  ],
+  [
+   "^MainRad_[PS]\\d+_(Door|Hinge)",
+   "Radiator bay door",
+   "Armoured door that closes over the stowed panels"
+  ],
+  [
+   "^MainRad",
+   "Main radiator bay",
+   "Housing for one folded stack of radiator panels"
+  ],
+  [
+   "^RM_Tank_(\\d+)",
+   "Reaction-mass tank RM / %s",
+   "69 m³ of liquid hydrogen at 20 K, 2.6 m across"
+  ],
+  [
+   "^TankCage_Frames",
+   "Tank cage ring frame",
+   "Carries the rails and tank cradles; mid frames mount the laser directors and dishes"
+  ],
+  [
+   "^TankCage_Rails",
+   "Tank cage rail",
+   "Six rails carry the thrust past the tanks, with propellant lines and cable raceways"
+  ],
+  [
+   "^TankCage_Plumbing",
+   "Tank plumbing",
+   "Feed and vent ring manifolds, cryocoolers, vent tees and the fill umbilical"
+  ],
+  [
+   "^TankCage_Adapter",
+   "Tank section adapter",
+   "Spine-to-cage struts, helium pressurant bottles and the main feed valve"
+  ],
+  [
+   "^ServiceRad_[PS]\\d+_Panel",
+   "Service radiator panel",
+   "White 450 K loop for the weapons and electronics"
+  ],
+  [
+   "^ServiceRad",
+   "Service radiator",
+   "Low-temperature loop for the weapons module"
+  ],
+  [
+   "^WeaponsModule",
+   "Weapons module",
+   "64 cold-ejected missiles in four batteries, water thermal store, gun magazines"
+  ],
+  [
+   "^ForwardBus",
+   "Forward bus",
+   "Laser generator bank, computer vault, radar faces, infrared sensors and star trackers"
+  ],
+  [
+   "^LaserTurret",
+   "Main laser turret",
+   "3 MW fibre laser, 3 m beam director, full-sphere coverage by roll and nod"
+  ],
+  [
+   "^PD_",
+   "Point-defence gun mount",
+   "Gun mount with its own tracking radar"
+  ],
+  [
+   "^PDLaser",
+   "Point-defence laser director",
+   "Fibre-fed beam director for close-in defence"
+  ],
+  [
+   "^ThrusterPod",
+   "Thruster pod",
+   "Attitude-control thrusters"
+  ],
+  [
+   "^CommDish",
+   "High-gain antenna",
+   "Steerable dish for the command link"
+  ],
+  [
+   "^Decal|^txt_",
+   "Hull marking",
+   "Stencilled lettering"
+  ]
+ ],
+ "controls": [
+  {
+   "group": "Main laser turret",
+   "label": "Roll",
+   "node": "LaserTurret_Roll",
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "min": 0,
+   "max": 360,
+   "rest": 104.0
+  },
+  {
+   "group": "Main laser turret",
+   "label": "Nod",
+   "node": "LaserTurret_Nod",
+   "axis": [
+    0,
+    -1,
+    0
+   ],
+   "min": -95,
+   "max": 95,
+   "rest": 43.0
+  }
+ ],
+ "folds": true
+}

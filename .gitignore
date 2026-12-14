@@ -1,8 +1,11 @@
-# Rendered stills: about 680 MB, and the scripts regenerate them
-# (warship/scripts/render_all.sh, warship_detailed/scripts/render_all.sh).
+# Rendered stills: hundreds of megabytes, and tools/render_all.sh regenerates them.
 # A few are kept, as JPEGs, in images/.
 warship/renders/
-warship_detailed/renders/
+ships/*/renders/
+
+# The example ship is there for its definition; its saved model is rebuilt on demand
+ships/example_tender/*.blend
+ships/example_tender/*.json
 
 # Blender backups and Python caches
 *.blend1

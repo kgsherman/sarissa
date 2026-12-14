@@ -2,11 +2,14 @@ extends Node3D
 ## Sarissa-class ACS viewer: scene, lighting, camera, and the wiring between the panels and the ship.
 ##
 ## Everything here is built in code so the whole setup reads top to bottom. The ships themselves are
-## scenes in res://ships, made by tools/build_ships.gd from the Blender model.
+## scenes in res://ships, made by tools/build_ships.gd from the Blender models, and everything said
+## about them (names, variants, specifications, camera views, part descriptions, pose controls) comes
+## from res://ships/ships.json, which the ship definitions write. Nothing here is specific to one ship.
 ##
 ## Start-up options, as `--name=value` after `--` on the command line or as `?name=value&...` in the
 ## page address of the web export:
-##   variant=standard|long   view=<name of a view button>   deploy=0..1   roll=<deg>   nod=<deg>
+##   ship=<key>   variant=<key>   view=<name of a view button>   deploy=0..1
+##   pose=<control label>:<deg>,...   (for example pose=Roll:250,Nod:-60)
 ##   earth=0   plume=0   ao=0   spin=1   bare=1 (panels hidden)   cam=px,py,pz,tx,ty,tz
 ##   stats=1 (web: publish frame rate and state once a second as the JSON string window.sarissaStats)
 ## and, on the desktop only, for checking the picture from the command line:
@@ -24,43 +27,16 @@ const SUN := Vector3(0.45, 0.70, 0.55)      # toward the sun; same lighting as t
 const SUN_IRRADIANCE := 5.5                 # Godot's light energy is this divided by pi
 const EXPOSURE := 0.86
 const GLOW := 1.25                          # radiator glow when fully deployed
-const REST_ROLL := 104.0                    # turret pose baked into the models, degrees
-const REST_NOD := 43.0
 const DEPLOY_SECONDS := 9.0
-const STANDARD_NOSE := 126.36               # x of the nose of the standard ship, metres
 const VIEW_SECONDS := 1.1
 const FIT_STEP := 1.4                       # the clip planes and shadow range move in steps of this ratio
 
-const VARIANTS := {
-	"standard": {
-		"scene": "res://ships/sarissa_standard.scn",
-		"specs": [["Length", "125.9 m"], ["Tanks", "14 × 69 m³"], ["Hydrogen", "68 t"], ["Loaded mass", "≈ 545 t"], ["Cruise Δv", "≈ 13 km/s"]],
-	},
-	"long": {
-		"scene": "res://ships/sarissa_long.scn",
-		"specs": [["Length", "141.4 m"], ["Tanks", "21 × 69 m³"], ["Hydrogen", "103 t"], ["Loaded mass", "≈ 590 t"], ["Cruise Δv", "≈ 19 km/s"]],
-	},
-}
-const COMMON_SPECS := [
-	["Diameter", "8.7 m"], ["Radiator span", "28 m"], ["Engine", "D–He3 fusion, 750 MW"], ["Main laser", "3 MW, 3 m aperture"],
-	["Missiles", "64, cold-ejected"], ["Point defence", "4 guns, 4 lasers"], ["Crew", "none"],
-]
+const MANIFEST := "res://ships/ships.json"
 
-# "fit" views frame the whole ship from a direction; the others are fixed cameras. `shift` moves a view
-# with the nose of the long-range ship (1 = all the way), `back` gives a longer tank section more room.
-const VIEWS := [
-	{"name": "Three-quarter", "fit": Vector3(129, 51, 96)},
-	{"name": "Stern", "fit": Vector3(-120, 42, 84)},
-	{"name": "Side", "fit": Vector3(0, 0.02, 1), "margin": 0.16},
-	{"name": "Top", "fit": Vector3(0, 1, 0.0005), "margin": 0.16},
-	{"name": "Bow", "pos": Vector3(162, 6, 9), "tgt": Vector3(112, 0, 0), "shift": 1.0},
-	{"name": "Engine", "pos": Vector3(-16, 10, 22), "tgt": Vector3(9, 0, 0)},
-	{"name": "Radiators", "pos": Vector3(33, 9, 34), "tgt": Vector3(46, 0, 4)},
-	{"name": "Tanks", "pos": Vector3(70, 14, 40), "tgt": Vector3(83, 0, 0), "shift": 0.5, "back": 1.0},
-	{"name": "Weapons", "pos": Vector3(126, 15, 24), "tgt": Vector3(104, 0, 0), "shift": 1.0},
-	{"name": "Turret", "pos": Vector3(138, 7, 14), "tgt": Vector3(122.5, 0, 0), "shift": 1.0},
-]
-
+var _manifest := {}               # ships.json
+var _ship_def := {}               # the ship on show: an entry of _manifest.ships
+var _variant_def := {}            # its variant on show
+var _views: Array = []            # the views of the variant on show
 var _ui: Ui
 var _cam: OrbitCamera
 var _sun: DirectionalLight3D
@@ -68,15 +44,13 @@ var _env: Environment
 var _sky_material: ShaderMaterial
 var _plume: Node3D
 
-var _ships := {}                  # variant key -> ship node
+var _ships := {}                  # model name -> ship node
 var _current: Node3D
-var _current_key := ""
 var _busy := false
 var _deploy := 1.0
 var _deploy_goal := 1.0
 var _deploy_anim := false
-var _roll := REST_ROLL
-var _nod := REST_NOD
+var _controls := {}               # node name -> degrees, for the pose controls of the variant on show
 var _tween := {}                  # camera move in progress: t, p0, t0, p1, t1
 var _view_index := -1             # the view button that is lit, or -1 once the user has moved the camera
 var _idle_frames := 0
@@ -112,14 +86,11 @@ func _ready() -> void:
 	_ui = Ui.new()
 	_ui.name = "UI"
 	add_child(_ui)
-	var names := PackedStringArray()
-	for v: Dictionary in VIEWS:
-		names.append(v.name)
-	_ui.set_views(names)
+	_ui.ship_selected.connect(show_ship)
 	_ui.variant_selected.connect(show_variant)
 	_ui.deploy_dragged.connect(_on_deploy_dragged)
 	_ui.deploy_pressed.connect(_on_deploy_pressed)
-	_ui.turret_changed.connect(_on_turret_changed)
+	_ui.control_changed.connect(_on_control_changed)
 	_ui.option_toggled.connect(_set_option)
 	_ui.view_selected.connect(func(i: int) -> void: go_to_view(i))
 
@@ -127,9 +98,14 @@ func _ready() -> void:
 		var wh: PackedStringArray = _args.size.split("x")
 		if wh.size() == 2:
 			get_window().size = Vector2i(int(wh[0]), int(wh[1]))
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(MANIFEST))
+	if not (parsed is Dictionary) or (parsed as Dictionary).get("ships", []).is_empty():
+		_ui.show_loading("No ships to show. Run tools/build_all.sh to build them.", 0.0, false)
+		return
+	_manifest = parsed
 	_ui.show_loading("Loading model", 0.0, false)
 	await _frames(2)
-	await show_variant(_args.get("variant", "standard"))
+	await show_ship(_args.get("ship", _manifest.ships[0].key), _args.get("variant", ""))
 	_apply_args()
 
 
@@ -243,7 +219,7 @@ func _mesh_from(verts: PackedVector3Array, idx: PackedInt32Array) -> ArrayMesh:
 func _on_resized() -> void:
 	_apply_ui_scale()
 	# a whole-ship view is framed for the window's shape, so frame it again
-	if _current != null and _view_index >= 0 and _tween.is_empty() and VIEWS[_view_index].has("fit"):
+	if _current != null and _view_index >= 0 and _view_index < _views.size() and _tween.is_empty() and _views[_view_index].has("fit"):
 		go_to_view(_view_index, true)
 
 
@@ -260,18 +236,51 @@ func _apply_ui_scale() -> void:
 		w.content_scale_factor = s
 
 
-# ---- variants --------------------------------------------------------------------------------------------
+# ---- ships and variants --------------------------------------------------------------------------------------
 
-func show_variant(key: String) -> void:
-	if not VARIANTS.has(key) or key == _current_key or _busy:
+func show_ship(key: String, variant_key: String = "") -> void:
+	if _busy:
+		return
+	var def: Dictionary = _manifest.ships[0]
+	for s: Dictionary in _manifest.ships:
+		if s.key == key:
+			def = s
+	_ship_def = def
+	var names: Array = []
+	for s: Dictionary in _manifest.ships:
+		names.append([s.key, s.name])
+	_ui.set_ship(def.key, def.name, def.tagline, names)
+	var variants: Array = []
+	for v: Dictionary in def.variants:
+		variants.append([v.key, v.label])
+	_ui.set_variants(variants)
+	get_window().title = "%s viewer" % def.name
+	if OS.has_feature("web"):
+		JavaScriptBridge.eval("document.title = %s;" % JSON.stringify("%s viewer" % def.name), true)
+	_variant_def = {}
+	_controls = {}
+	var first_key: String = def.variants[0].key
+	for v: Dictionary in def.variants:
+		if v.key == variant_key:
+			first_key = variant_key
+	await show_variant(first_key, true)
+
+
+func show_variant(key: String, new_ship: bool = false) -> void:
+	var def := {}
+	for v: Dictionary in _ship_def.variants:
+		if v.key == key:
+			def = v
+	if def.is_empty() or (def == _variant_def and not new_ship) or _busy:
 		return
 	_busy = true
-	var first := _current == null
-	if not _ships.has(key):
+	var first := _ships.is_empty()
+	var model: String = def.model
+	if not _ships.has(model):
 		var message := "Loading model" if first else "Loading the other variant"
 		_ui.show_loading(message, 0.0, not first)
 		await _frames(2)
-		var packed := await _load_scene(VARIANTS[key].scene, message, not first)
+		var packed := await _load_scene("res://ships/%s.scn" % model, message, not first)
 		if packed == null:
 			_ui.show_loading("Could not load the model. Run tools/build_all.sh to build it.", 0.0, not first)
 			_busy = false
@@ -280,30 +289,65 @@ func show_variant(key: String) -> void:
 		await _frames(2)
 		var ship: Node3D = packed.instantiate()
 		add_child(ship)
-		_ships[key] = ship
-		print("[sarissa] %s: %s" % [key, ship.get_meta("stats", {})])
+		_ships[model] = ship
+		print("[viewer] %s: %s" % [model, ship.get_meta("stats", {})])
 	for k: String in _ships:
-		(_ships[k] as Node3D).visible = k == key
-	var prev := _current
-	_current = _ships[key]
-	_current_key = key
-	_ui.set_variant(key, VARIANTS[key].specs, COMMON_SPECS)
+		(_ships[k] as Node3D).visible = k == model
+	var prev_def := _variant_def
+	var lit_name: String = _views[_view_index].name if _view_index >= 0 and _view_index < _views.size() else ""
+	_current = _ships[model]
+	_variant_def = def
+	_views = def.views
+	var names := PackedStringArray()
+	for v: Dictionary in _views:
+		names.append(v.name)
+	_ui.set_views(names)
+	_ui.set_variant(key, def.specs, _ship_def.common_specs, def.folds)
+	var kept := {}
+	for c: Dictionary in def.controls:
+		kept[c.node] = _controls.get(c.node, c.rest)
+	_controls = kept
+	_ui.set_controls(def.controls, _controls)
 	_apply_deploy()
-	_apply_turret()
-	if first:
+	_apply_controls()
+	if new_ship or first or prev_def.is_empty():
 		go_to_view(0, true)
-	elif prev != null:
-		# keep looking at the same part of the ship: things ahead of the tanks moved with the nose
-		var shift: float = _current.box.end.x - prev.box.end.x
-		var f := clampf((_cam.target.x - 67.0) / (prev.box.end.x - 30.0 - 67.0), 0.0, 1.0)
-		var move := Vector3(shift * f, 0.0, 0.0)
+	else:
+		# keep looking at the same part of the ship
+		var shift := _map_station(_cam.target.x, prev_def.stations, def.stations) - _cam.target.x
+		var move := Vector3(shift, 0.0, 0.0)
 		_tween = {}
 		_cam.set_pose(_cam.position + move, _cam.target + move)
+		_view_index = -1
+		for i in _views.size():
+			if _views[i].name == lit_name:
+				_view_index = i
+		_ui.set_view(_view_index)
 	_ui.hide_part()
+	_fit_key = Vector4.ZERO
 	_fit_frustums()
 	await _frames(3)
 	_ui.hide_loading()
 	_busy = false
+
+
+## Where a point at x in one variant belongs in another. Parts keep their names, so a point 30% of the
+## way along the tank section stays 30% of the way along it. Stations are [part, aft x, forward x].
+func _map_station(x: float, from: Array, to: Array) -> float:
+	for a: Array in from:
+		if x >= a[1] and x <= a[2]:
+			for b: Array in to:
+				if b[0] == a[0]:
+					return b[1] + (b[2] - b[1]) * ((x - a[1]) / (a[2] - a[1]) if a[2] > a[1] else 0.0)
+	var f0: float = from[0][1]
+	var f1: float = from[-1][2]
+	var t0: float = to[0][1]
+	var t1: float = to[-1][2]
+	if x < f0:
+		return t0 + (x - f0)
+	if x > f1:
+		return t1 + (x - f1)
+	return t0 + (t1 - t0) * (x - f0) / (f1 - f0)
 
 
 func _load_scene(path: String, message: String, over_scene: bool) -> PackedScene:
@@ -327,7 +371,7 @@ func _frames(n: int) -> void:
 		await get_tree().process_frame
 
 
-# ---- radiators and turret ----------------------------------------------------------------------------------
+# ---- radiators and poses -----------------------------------------------------------------------------------
 
 func _apply_deploy() -> void:
 	if _current == null:
@@ -337,10 +381,12 @@ func _apply_deploy() -> void:
 	_ui.set_deploy(_deploy, _deploy_goal)
 
 
-func _apply_turret() -> void:
-	if _current != null:
-		_current.set_turret(deg_to_rad(_roll - REST_ROLL), deg_to_rad(_nod - REST_NOD))
-	_ui.set_turret(_roll, _nod)
+func _apply_controls() -> void:
+	for c: Dictionary in _variant_def.get("controls", []):
+		var degrees: float = _controls.get(c.node, c.rest)
+		if _current != null:
+			_current.set_control(c.node, Vector3(c.axis[0], c.axis[1], c.axis[2]), deg_to_rad(degrees - float(c.rest)))
+		_ui.set_control(c.node, degrees)
 
 
 func _on_deploy_dragged(value: float) -> void:
@@ -356,10 +402,9 @@ func _on_deploy_pressed() -> void:
 	_ui.set_deploy(_deploy, _deploy_goal)
 
 
-func _on_turret_changed(roll: float, nod: float) -> void:
-	_roll = roll
-	_nod = nod
-	_apply_turret()
+func _on_control_changed(node_name: String, degrees: float) -> void:
+	_controls[node_name] = degrees
+	_apply_controls()
 
 
 func _set_option(key: String, on: bool) -> void:
@@ -378,15 +423,15 @@ func _set_option(key: String, on: bool) -> void:
 
 # ---- views -----------------------------------------------------------------------------------------------
 
-## Camera position and aim point for one of VIEWS, for the ship on show.
+## Camera position and aim point for a view from the manifest: a direction to frame the whole ship
+## from ("fit"), or a fixed camera placed for this variant.
 func view_pose(view: Dictionary) -> Array[Vector3]:
 	var box: AABB = _current.box
-	var dx := box.end.x - STANDARD_NOSE                         # extra length of the long-range ship
 	if view.has("fit"):
 		# Fit the ship's bounding box in the frame from this direction, then slide the aim point until the
 		# box is centred on screen, and repeat (the two depend on each other under perspective).
 		var tgt := Vector3(box.get_center().x, -1.0, 0.0)
-		var v: Vector3 = (view.fit as Vector3).normalized()
+		var v := Vector3(view.fit[0], view.fit[1], view.fit[2]).normalized()
 		var right := Vector3.UP.cross(v).normalized()
 		var up := v.cross(right)
 		var m := 1.0 - float(view.get("margin", 0.1))
@@ -413,18 +458,13 @@ func view_pose(view: Dictionary) -> Array[Vector3]:
 				y1 = maxf(y1, c.dot(up) / z)
 			tgt += right * ((x0 + x1) * 0.5 * d) + up * ((y0 + y1) * 0.5 * d)
 		return [tgt + v * d, tgt]
-	var s := float(view.get("shift", 0.0)) * dx
-	var pos: Vector3 = view.pos
-	var aim: Vector3 = view.tgt
-	if view.has("back"):
-		pos = aim + (pos - aim) * (1.0 + 0.45 * dx / 15.45)     # a longer tank section needs more room
-	return [pos + Vector3(s, 0, 0), aim + Vector3(s, 0, 0)]
+	return [Vector3(view.pos[0], view.pos[1], view.pos[2]), Vector3(view.tgt[0], view.tgt[1], view.tgt[2])]
 
 
 func go_to_view(index: int, instant: bool = false) -> void:
-	if _current == null or index < 0 or index >= VIEWS.size():
+	if _current == null or index < 0 or index >= _views.size():
 		return
-	var pose := view_pose(VIEWS[index])
+	var pose := view_pose(_views[index])
 	_view_index = index
 	_ui.set_view(index)
 	if instant:
@@ -448,7 +488,7 @@ func _on_click(pos: Vector2) -> void:
 	if part == "":
 		_ui.hide_part()
 		return
-	var info := Parts.describe(part)
+	var info := Parts.describe(part, _ship_def.notes)
 	_ui.show_part(info[0], info[1])
 
 
@@ -504,7 +544,7 @@ func _publish_stats(delta: float) -> void:
 		"static_mb": snappedf(OS.get_static_memory_usage() / 1048576.0, 0.1),
 		"size": [get_viewport().get_visible_rect().size.x, get_viewport().get_visible_rect().size.y],
 		"ui_scale": get_window().content_scale_factor,
-		"variant": _current_key, "view": _view_index, "deploy": snappedf(_deploy, 0.001), "roll": _roll, "nod": _nod,
+		"ship": _ship_def.get("key", ""), "variant": _variant_def.get("key", ""), "view": _view_index, "deploy": snappedf(_deploy, 0.001), "controls": _controls,
 		"part": _part_name, "busy": _busy, "loading": _ui.is_loading(),
 		"cam": [snappedf(_cam.position.x, 0.01), snappedf(_cam.position.y, 0.01), snappedf(_cam.position.z, 0.01)],
 		"target": [snappedf(_cam.target.x, 0.01), snappedf(_cam.target.y, 0.01), snappedf(_cam.target.z, 0.01)],
@@ -596,8 +636,12 @@ func _apply_args() -> void:
 		return
 	if _args.has("deploy"):
 		_on_deploy_dragged(clampf(float(_args.deploy), 0.0, 1.0))
-	if _args.has("roll") or _args.has("nod"):
-		_on_turret_changed(clampf(float(_args.get("roll", REST_ROLL)), 0.0, 360.0), clampf(float(_args.get("nod", REST_NOD)), -95.0, 95.0))
+	if _args.has("pose"):
+		for pair in (_args.pose as String).split(",", false):
+			var kv := pair.split(":")
+			for c: Dictionary in _variant_def.controls:
+				if kv.size() == 2 and (c.label as String).to_lower() == kv[0].to_lower():
+					_on_control_changed(c.node, clampf(float(kv[1]), float(c.min), float(c.max)))
 	for key: String in ["earth", "plume", "ao", "spin"]:
 		if _args.has(key):
 			_set_option(key, _args[key] != "0")
@@ -610,8 +654,8 @@ func _apply_args() -> void:
 	if _args.has("bare") and _args.bare != "0":
 		_ui.toggle_panels()
 	if _args.has("view"):
-		for i in VIEWS.size():
-			if (VIEWS[i].name as String).to_lower() == (_args.view as String).to_lower():
+		for i in _views.size():
+			if (_views[i].name as String).to_lower() == (_args.view as String).to_lower():
 				go_to_view(i, true)
 	if _args.has("cam"):
 		var n: PackedStringArray = _args.cam.split(",")
@@ -659,9 +703,9 @@ func _save_shots() -> void:
 		get_tree().quit()
 		return
 	if _args.has("shots"):
-		for i in VIEWS.size():
+		for i in _views.size():
 			go_to_view(i, true)
-			await _shot((_args.shots as String).path_join((VIEWS[i].name as String).to_lower() + ".png"))
+			await _shot((_args.shots as String).path_join((_views[i].name as String).to_lower() + ".png"))
 	get_tree().quit()
 
 

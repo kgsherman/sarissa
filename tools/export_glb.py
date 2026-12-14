@@ -1,6 +1,6 @@
 """Exports a saved Sarissa .blend to a GLB the three.js viewer (or, with --godot, the Godot viewer) can load.
 
-  blender --background --factory-startup <ship.blend> --python export_glb.py -- <out.glb> <shipgen scripts dir> [materials.json] [--godot]
+  blender --background --factory-startup <ship.blend> --python tools/export_glb.py -- <out.glb> [materials.json] [--godot]
 
 What it does, in a throw-away session (the .blend is not saved):
   * removes the exhaust plume volume (the viewer draws its own);
@@ -21,8 +21,7 @@ argv = sys.argv[sys.argv.index("--") + 1:]
 GODOT = "--godot" in argv
 argv = [a for a in argv if not a.startswith("--")]
 out_glb = os.path.abspath(argv[0])
-scripts_dir = os.path.abspath(argv[1])
-mat_json = os.path.abspath(argv[2]) if len(argv) > 2 else None
+mat_json = os.path.abspath(argv[1]) if len(argv) > 1 else None
 t0 = time.time()
 
 # ---- 1. things the viewer draws itself -------------------------------------------------------------
@@ -80,8 +79,8 @@ for me in bpy.data.meshes:
 print(f"INFO islands: {n_isl} pieces in {len(used)} meshes, {time.time() - t0:.1f}s")
 
 # ---- 3. material parameters, read from the generator's registry without building anything ----------
-sys.path.insert(0, scripts_dir)
-from shipgen import mats as M                      # noqa: E402
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")))
+from shipkit import mats as M                      # noqa: E402
 
 params = {}
 
