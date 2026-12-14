@@ -605,6 +605,8 @@ func _apply_args() -> void:
 		_sun.shadow_enabled = false
 	if _args.get("glow", "1") == "0":
 		_env.glow_enabled = false
+	if _args.has("noui"):
+		_ui.visible = false
 	if _args.has("bare") and _args.bare != "0":
 		_ui.toggle_panels()
 	if _args.has("view"):
@@ -636,8 +638,6 @@ func _save_shots() -> void:
 		print("[sarissa] pick took %.1f ms: %s" % [(Time.get_ticks_usec() - t0) / 1000.0, _current.pick(_cam.project_ray_origin(Vector2(float(xy[0]), float(xy[1]))), _cam.project_ray_normal(Vector2(float(xy[0]), float(xy[1]))))])
 	if _args.has("shot"):
 		await _shot(_args.shot)
-	if _args.has("noui"):
-		_ui.visible = false
 	if _args.has("fovzoom"):                                      # fovzoom=N,ratio with shots=<folder>: a pure zoom, no parallax
 		var zr: PackedStringArray = _args.fovzoom.split(",")
 		var t0 := tan(deg_to_rad(_cam.fov) * 0.5)

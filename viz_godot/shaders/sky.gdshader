@@ -104,5 +104,11 @@ void sky() {
 	} else {
 		col += vec3(1.0, 0.96, 0.9) * 400.0 * smoothstep(0.99996, 0.99999, sd);   // the sun's disc
 	}
+	if (!AT_CUBEMAP_PASS) {
+		// Measured in Godot 4.7's Compatibility renderer: what a sky shader writes to the visible
+		// background is decoded as if it were sRGB, which crushed the Earth to a fraction of its
+		// brightness. Encoding it here cancels that. The radiance map that lights the ship is not affected.
+		col = mix(col * 12.92, 1.055 * pow(max(col, vec3(0.0)), vec3(1.0 / 2.4)) - 0.055, step(vec3(0.0031308), col));
+	}
 	COLOR = col;
 }
