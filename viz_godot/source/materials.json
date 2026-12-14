@@ -1,58 +1,644 @@
 {
  "materials": {
-  "panel_alu": {
+  "alu": {
    "kind": "layered",
    "base": [
-    0.69,
-    0.7,
-    0.71
+    0.8,
+    0.81,
+    0.83
    ],
    "metal": 1.0,
-   "rough": 0.47,
-   "var": 0.09,
+   "rough": 0.3,
+   "var": 0.07,
    "tint": [
-    0.74,
-    0.68,
-    0.55
+    0.7,
+    0.72,
+    0.78
    ],
    "tint_amt": 0.4,
-   "mottle": 0.035,
+   "mottle": 0.04,
    "blotch": [
-    0.5,
-    0.49,
-    0.47
+    0.6,
+    0.6,
+    0.6
    ],
-   "blotch_amt": 0.16,
-   "blotch_stretch": 9.0,
-   "bands": 0.07,
-   "streak": 0.3,
-   "smudge": 0.07,
+   "blotch_amt": 0.2,
+   "smudge": 0.12,
    "rvar": 0.07,
-   "grain": 0.16,
-   "grain_scale": 520.0,
-   "grain_stretch": 28.0,
-   "aniso": 0.38,
+   "grain": 0.12,
+   "grain_scale": 700.0,
+   "grain_stretch": 18.0,
+   "aniso": 0.45,
    "tangent": "x",
-   "ao": 0.55,
-   "ao_dist": 0.18,
-   "edge": 0.35,
-   "edge_col": [
-    0.86,
-    0.86,
-    0.87
-   ],
-   "edge_w": 0.03,
-   "pits": 1.0,
-   "warp": 0.24,
+   "ao": 0.45,
    "bevel": 0.008,
+   "blotch_stretch": 6.0,
+   "bands": 0.05,
+   "scratch": 0.4,
+   "scratch_col": [
+    0.92,
+    0.92,
+    0.94
+   ]
+  },
+  "anod_blue": {
+   "kind": "layered",
+   "base": [
+    0.03,
+    0.12,
+    0.55
+   ],
+   "metal": 1.0,
+   "rough": 0.3,
+   "var": 0.1,
+   "mottle": 0.08,
+   "smudge": 0.1,
+   "grain": 0.08,
+   "grain_scale": 900.0,
+   "ao": 0.4,
+   "edge": 0.7,
+   "edge_col": [
+    0.75,
+    0.75,
+    0.77
+   ],
+   "edge_metal": 1.0,
+   "edge_w": 0.008,
+   "bevel": 0.003
+  },
+  "anod_gold": {
+   "kind": "layered",
+   "base": [
+    0.8,
+    0.56,
+    0.2
+   ],
+   "metal": 1.0,
+   "rough": 0.32,
+   "var": 0.1,
+   "mottle": 0.08,
+   "smudge": 0.1,
+   "grain": 0.08,
+   "grain_scale": 900.0,
+   "ao": 0.4,
+   "edge": 0.6,
+   "edge_col": [
+    0.75,
+    0.75,
+    0.77
+   ],
+   "edge_metal": 1.0,
+   "edge_w": 0.008,
+   "bevel": 0.004
+  },
+  "anod_red": {
+   "kind": "layered",
+   "base": [
+    0.55,
+    0.04,
+    0.04
+   ],
+   "metal": 1.0,
+   "rough": 0.3,
+   "var": 0.1,
+   "mottle": 0.08,
+   "smudge": 0.1,
+   "grain": 0.08,
+   "grain_scale": 900.0,
+   "ao": 0.4,
+   "edge": 0.7,
+   "edge_col": [
+    0.75,
+    0.75,
+    0.77
+   ],
+   "edge_metal": 1.0,
+   "edge_w": 0.008,
+   "bevel": 0.003
+  },
+  "beta_cloth": {
+   "kind": "cloth"
+  },
+  "black_matte": {
+   "kind": "layered",
+   "base": [
+    0.012,
+    0.012,
+    0.013
+   ],
+   "rough": 0.88,
+   "var": 0.0,
+   "mottle": 0.2,
+   "smudge": 0.05,
+   "grain": 0.1,
+   "grain_scale": 500.0,
+   "ao": 0.3,
+   "bevel": 0.0
+  },
+  "braid": {
+   "kind": "layered",
+   "base": [
+    0.46,
+    0.46,
+    0.48
+   ],
+   "metal": 1.0,
+   "rough": 0.45,
+   "var": 0.05,
+   "mottle": 0.1,
+   "smudge": 0.1,
+   "grain": 0.7,
+   "grain_scale": 700.0,
+   "ao": 0.4,
+   "bevel": 0.0
+  },
+  "carbon": {
+   "kind": "carbon"
+  },
+  "cc_fin": {
+   "kind": "hot",
+   "base": [
+    0.03,
+    0.03,
+    0.032
+   ],
+   "t_root": 1250.0,
+   "t_tip": 1000.0,
+   "strength": 0.06,
+   "fins": true
+  },
+  "cc_pipe": {
+   "kind": "hot",
+   "base": [
+    0.042,
+    0.042,
+    0.045
+   ],
+   "t_root": 1400.0,
+   "t_tip": 1080.0,
+   "strength": 0.16,
+   "rough": 0.6
+  },
+  "connector": {
+   "kind": "layered",
+   "base": [
+    0.09,
+    0.1,
+    0.08
+   ],
+   "metal": 1.0,
+   "rough": 0.4,
+   "var": 0.06,
+   "mottle": 0.08,
+   "smudge": 0.1,
+   "grain": 0.1,
+   "grain_scale": 900.0,
+   "ao": 0.4,
+   "edge": 0.6,
+   "edge_col": [
+    0.6,
+    0.6,
+    0.6
+   ],
+   "edge_metal": 1.0,
+   "edge_w": 0.008,
+   "bevel": 0.003
+  },
+  "copper": {
+   "kind": "layered",
+   "base": [
+    0.85,
+    0.45,
+    0.28
+   ],
+   "metal": 1.0,
+   "rough": 0.3,
+   "var": 0.08,
+   "tint": [
+    0.55,
+    0.36,
+    0.2
+   ],
+   "tint_amt": 0.6,
+   "mottle": 0.08,
+   "blotch": [
+    0.3,
+    0.17,
+    0.1
+   ],
+   "blotch_amt": 0.55,
+   "smudge": 0.14,
+   "grain": 0.1,
+   "grain_scale": 700.0,
+   "grain_stretch": 16.0,
+   "aniso": 0.35,
+   "tangent": "radial_x",
+   "ao": 0.5,
+   "bevel": 0.006
+  },
+  "g10": {
+   "kind": "layered",
+   "base": [
+    0.3,
+    0.38,
+    0.14
+   ],
+   "rough": 0.42,
+   "var": 0.08,
+   "mottle": 0.1,
+   "blotch": [
+    0.4,
+    0.36,
+    0.14
+   ],
+   "blotch_amt": 0.4,
+   "smudge": 0.1,
+   "grain": 0.2,
+   "grain_scale": 450.0,
+   "grain_stretch": 6.0,
+   "ao": 0.4,
+   "bevel": 0.004,
+   "coat": 0.4
+  },
+  "glass_coated": {
+   "kind": "glass",
+   "base": [
+    0.01,
+    0.006,
+    0.02
+   ],
+   "film": 310.0
+  },
+  "glass_dark": {
+   "kind": "glass"
+  },
+  "gunmetal": {
+   "kind": "layered",
+   "base": [
+    0.085,
+    0.085,
+    0.095
+   ],
+   "metal": 1.0,
+   "rough": 0.5,
+   "var": 0.06,
+   "mottle": 0.1,
+   "blotch": [
+    0.14,
+    0.11,
+    0.09
+   ],
+   "blotch_amt": 0.3,
+   "smudge": 0.12,
+   "grain": 0.1,
+   "grain_scale": 800.0,
+   "ao": 0.4,
+   "edge": 0.7,
+   "edge_col": [
+    0.5,
+    0.5,
+    0.52
+   ],
+   "edge_metal": 1.0,
+   "edge_w": 0.012,
+   "bevel": 0.006
+  },
+  "hazard": {
+   "kind": "stripes",
+   "c1": [
+    0.78,
+    0.55,
+    0.02
+   ],
+   "c2": [
+    0.02,
+    0.02,
+    0.02
+   ]
+  },
+  "kapton": {
+   "kind": "mli",
+   "base": [
+    0.8,
+    0.47,
+    0.08
+   ],
+   "rough": 0.26,
+   "metal": 0.75,
+   "scale": 2.5,
+   "crinkle": 0.45,
+   "quilt": null,
+   "dark": 0.2
+  },
+  "light_green": {
+   "kind": "flat",
+   "base": [
+    0.0,
+    0.05,
+    0.0
+   ],
+   "rough": 0.3,
+   "emit": [
+    0.05,
+    1.0,
+    0.2
+   ],
+   "emit_strength": 6.0
+  },
+  "light_red": {
+   "kind": "flat",
+   "base": [
+    0.05,
+    0.0,
+    0.0
+   ],
+   "rough": 0.3,
+   "emit": [
+    1.0,
+    0.06,
+    0.03
+   ],
+   "emit_strength": 6.0
+  },
+  "light_white": {
+   "kind": "flat",
+   "base": [
+    0.05,
+    0.05,
+    0.05
+   ],
+   "rough": 0.3,
+   "emit": [
+    1.0,
+    0.95,
+    0.85
+   ],
+   "emit_strength": 8.0
+  },
+  "mesh_gold": {
+   "kind": "layered",
+   "base": [
+    0.8,
+    0.6,
+    0.3
+   ],
+   "metal": 1.0,
+   "rough": 0.46,
+   "var": 0.05
+  },
+  "mirror": {
+   "kind": "mirror",
+   "base": [
+    0.95,
+    0.95,
+    0.96
+   ]
+  },
+  "mirror_gold": {
+   "kind": "mirror",
+   "base": [
+    1.0,
+    0.83,
+    0.52
+   ]
+  },
+  "mli_fine": {
+   "kind": "mli",
+   "base": [
+    0.92,
+    0.62,
+    0.22
+   ],
+   "rough": 0.2,
+   "scale": 3.0,
+   "crinkle": 0.5,
+   "quilt": 0.22,
+   "tape": [
+    0.86,
+    0.86,
+    0.84
+   ]
+  },
+  "mli_gold": {
+   "kind": "mli",
+   "base": [
+    0.92,
+    0.6,
+    0.2
+   ],
+   "rough": 0.2,
+   "tape": [
+    0.86,
+    0.86,
+    0.84
+   ]
+  },
+  "mli_gold_dome": {
+   "kind": "mli",
+   "base": [
+    0.95,
+    0.6,
+    0.16
+   ],
+   "rough": 0.2,
+   "crinkle": 0.95,
+   "scale": 1.5,
+   "quilt": null,
+   "dark": 0.32,
+   "ao": 0.45
+  },
+  "mli_silver": {
+   "kind": "mli",
+   "base": [
+    0.86,
+    0.86,
+    0.84
+   ]
+  },
+  "mli_silver_fine": {
+   "kind": "mli",
+   "base": [
+    0.86,
+    0.86,
+    0.84
+   ],
+   "rough": 0.22,
+   "scale": 3.0,
+   "crinkle": 0.5,
+   "quilt": 0.26
+  },
+  "niobium": {
+   "kind": "layered",
+   "base": [
+    0.3,
+    0.28,
+    0.27
+   ],
+   "metal": 1.0,
+   "rough": 0.36,
+   "var": 0.08,
+   "tint": [
+    0.18,
+    0.21,
+    0.36
+   ],
+   "tint_amt": 0.9,
+   "mottle": 0.1,
+   "blotch": [
+    0.46,
+    0.3,
+    0.14
+   ],
+   "blotch_amt": 0.5,
+   "smudge": 0.14,
+   "grain": 0.1,
+   "grain_scale": 600.0,
+   "grain_stretch": 10.0,
+   "aniso": 0.3,
+   "tangent": "radial_x",
+   "ao": 0.7,
+   "ao_col": [
+    0.02,
+    0.02,
+    0.02
+   ],
+   "bevel": 0.004
+  },
+  "paint_dark": {
+   "kind": "layered",
+   "base": [
+    0.07,
+    0.075,
+    0.08
+   ],
+   "rough": 0.55,
+   "var": 0.12,
+   "mottle": 0.15,
+   "blotch": [
+    0.12,
+    0.11,
+    0.1
+   ],
+   "blotch_amt": 0.5,
+   "streak": 0.3,
+   "streak_col": [
+    0.3,
+    0.29,
+    0.27
+   ],
+   "smudge": 0.13,
+   "grain": 0.09,
+   "grain_scale": 600.0,
+   "ao": 0.6,
+   "ao_dist": 0.16,
+   "edge": 0.75,
+   "edge_col": [
+    0.45,
+    0.45,
+    0.46
+   ],
+   "edge_metal": 0.85,
+   "bevel": 0.01,
    "scratch": 0.5,
    "scratch_col": [
-    0.88,
-    0.88,
-    0.9
+    0.4,
+    0.4,
+    0.41
+   ]
+  },
+  "paint_grey": {
+   "kind": "layered",
+   "base": [
+    0.28,
+    0.3,
+    0.32
    ],
-   "rim": 0.3,
-   "rim_w": 0.07
+   "rough": 0.58,
+   "var": 0.1,
+   "tint": [
+    0.33,
+    0.31,
+    0.26
+   ],
+   "tint_amt": 0.5,
+   "mottle": 0.11,
+   "blotch": [
+    0.17,
+    0.17,
+    0.17
+   ],
+   "blotch_amt": 0.5,
+   "streak": 0.4,
+   "streak_col": [
+    0.52,
+    0.5,
+    0.45
+   ],
+   "smudge": 0.12,
+   "rvar": 0.07,
+   "grain": 0.09,
+   "grain_scale": 650.0,
+   "ao": 0.75,
+   "ao_dist": 0.16,
+   "edge": 0.8,
+   "edge_col": [
+    0.64,
+    0.64,
+    0.65
+   ],
+   "edge_metal": 0.85,
+   "edge_w": 0.04,
+   "pits": 0.7,
+   "warp": 0.08,
+   "scratch": 0.5,
+   "scratch_col": [
+    0.6,
+    0.6,
+    0.61
+   ],
+   "patch": 1.0,
+   "rim": 0.4
+  },
+  "paint_orange": {
+   "kind": "layered",
+   "base": [
+    0.8,
+    0.27,
+    0.03
+   ],
+   "rough": 0.55,
+   "var": 0.05,
+   "mottle": 0.08,
+   "ao": 0.5,
+   "edge": 0.6,
+   "edge_col": [
+    0.55,
+    0.55,
+    0.56
+   ],
+   "edge_metal": 0.8,
+   "bevel": 0.006,
+   "scratch": 0.3
+  },
+  "paint_red": {
+   "kind": "layered",
+   "base": [
+    0.5,
+    0.04,
+    0.03
+   ],
+   "rough": 0.55,
+   "var": 0.04,
+   "mottle": 0.08,
+   "ao": 0.5,
+   "edge": 0.6,
+   "edge_col": [
+    0.55,
+    0.55,
+    0.56
+   ],
+   "edge_metal": 0.8,
+   "bevel": 0.008
   },
   "paint_white": {
    "kind": "layered",
@@ -108,141 +694,138 @@
    "patch": 1.0,
    "rim": 0.38
   },
-  "paint_grey": {
+  "panel_alu": {
    "kind": "layered",
    "base": [
-    0.28,
-    0.3,
-    0.32
+    0.69,
+    0.7,
+    0.71
    ],
-   "rough": 0.58,
-   "var": 0.1,
+   "metal": 1.0,
+   "rough": 0.47,
+   "var": 0.09,
    "tint": [
-    0.33,
-    0.31,
-    0.26
+    0.74,
+    0.68,
+    0.55
    ],
-   "tint_amt": 0.5,
-   "mottle": 0.11,
+   "tint_amt": 0.4,
+   "mottle": 0.035,
    "blotch": [
-    0.17,
-    0.17,
-    0.17
-   ],
-   "blotch_amt": 0.5,
-   "streak": 0.4,
-   "streak_col": [
-    0.52,
     0.5,
-    0.45
+    0.49,
+    0.47
    ],
-   "smudge": 0.12,
-   "rvar": 0.07,
-   "grain": 0.09,
-   "grain_scale": 650.0,
-   "ao": 0.75,
-   "ao_dist": 0.16,
-   "edge": 0.8,
-   "edge_col": [
-    0.64,
-    0.64,
-    0.65
-   ],
-   "edge_metal": 0.85,
-   "edge_w": 0.04,
-   "pits": 0.7,
-   "warp": 0.08,
-   "scratch": 0.5,
-   "scratch_col": [
-    0.6,
-    0.6,
-    0.61
-   ],
-   "patch": 1.0,
-   "rim": 0.4
-  },
-  "paint_dark": {
-   "kind": "layered",
-   "base": [
-    0.07,
-    0.075,
-    0.08
-   ],
-   "rough": 0.55,
-   "var": 0.12,
-   "mottle": 0.15,
-   "blotch": [
-    0.12,
-    0.11,
-    0.1
-   ],
-   "blotch_amt": 0.5,
+   "blotch_amt": 0.16,
+   "blotch_stretch": 9.0,
+   "bands": 0.07,
    "streak": 0.3,
-   "streak_col": [
-    0.3,
-    0.29,
-    0.27
-   ],
-   "smudge": 0.13,
-   "grain": 0.09,
-   "grain_scale": 600.0,
-   "ao": 0.6,
-   "ao_dist": 0.16,
-   "edge": 0.75,
+   "smudge": 0.07,
+   "rvar": 0.07,
+   "grain": 0.16,
+   "grain_scale": 520.0,
+   "grain_stretch": 28.0,
+   "aniso": 0.38,
+   "tangent": "x",
+   "ao": 0.55,
+   "ao_dist": 0.18,
+   "edge": 0.35,
    "edge_col": [
-    0.45,
-    0.45,
-    0.46
+    0.86,
+    0.86,
+    0.87
    ],
-   "edge_metal": 0.85,
-   "bevel": 0.01,
+   "edge_w": 0.03,
+   "pits": 1.0,
+   "warp": 0.24,
+   "bevel": 0.008,
    "scratch": 0.5,
    "scratch_col": [
-    0.4,
-    0.4,
-    0.41
-   ]
+    0.88,
+    0.88,
+    0.9
+   ],
+   "rim": 0.3,
+   "rim_w": 0.07
   },
-  "paint_orange": {
+  "rad_white": {
    "kind": "layered",
    "base": [
     0.8,
-    0.27,
-    0.03
+    0.8,
+    0.78
+   ],
+   "rough": 0.72,
+   "var": 0.06,
+   "tint": [
+    0.74,
+    0.68,
+    0.54
+   ],
+   "tint_amt": 0.5,
+   "mottle": 0.07,
+   "blotch": [
+    0.6,
+    0.54,
+    0.42
+   ],
+   "blotch_amt": 0.45,
+   "streak": 0.25,
+   "smudge": 0.07,
+   "grain": 0.06,
+   "grain_scale": 500.0,
+   "ao": 0.6,
+   "ao_dist": 0.12,
+   "edge": 0.45,
+   "edge_col": [
+    0.6,
+    0.6,
+    0.6
+   ],
+   "edge_metal": 0.6,
+   "pits": 1.3,
+   "warp": 0.07,
+   "bevel": 0.006,
+   "scratch": 0.25,
+   "scratch_col": [
+    0.5,
+    0.5,
+    0.49
+   ],
+   "scratch_rough": 0.05,
+   "patch": 0.6,
+   "rim": 0.3,
+   "rim_w": 0.07
+  },
+  "radar_face": {
+   "kind": "tile",
+   "base": [
+    0.11,
+    0.12,
+    0.115
    ],
    "rough": 0.55,
-   "var": 0.05,
-   "mottle": 0.08,
-   "ao": 0.5,
-   "edge": 0.6,
-   "edge_col": [
-    0.55,
-    0.55,
-    0.56
-   ],
-   "edge_metal": 0.8,
-   "bevel": 0.006,
-   "scratch": 0.3
+   "period": 0.055,
+   "width": 0.005,
+   "depth": 0.35,
+   "tile_var": 0.06
   },
-  "paint_red": {
+  "rubber": {
    "kind": "layered",
    "base": [
-    0.5,
-    0.04,
-    0.03
+    0.022,
+    0.022,
+    0.025
    ],
-   "rough": 0.55,
-   "var": 0.04,
-   "mottle": 0.08,
-   "ao": 0.5,
-   "edge": 0.6,
-   "edge_col": [
-    0.55,
-    0.55,
-    0.56
-   ],
-   "edge_metal": 0.8,
-   "bevel": 0.008
+   "rough": 0.62,
+   "var": 0.1,
+   "mottle": 0.2,
+   "smudge": 0.1,
+   "grain": 0.6,
+   "grain_scale": 900.0,
+   "ao": 0.4,
+   "bevel": 0.0,
+   "sheen": 0.3
   },
   "steel": {
    "kind": "layered",
@@ -306,46 +889,41 @@
    "ao": 0.5,
    "bevel": 0.012
   },
-  "alu": {
-   "kind": "layered",
+  "stencil_black": {
+   "kind": "stencil",
    "base": [
-    0.8,
-    0.81,
-    0.83
-   ],
-   "metal": 1.0,
-   "rough": 0.3,
-   "var": 0.07,
-   "tint": [
-    0.7,
-    0.72,
-    0.78
-   ],
-   "tint_amt": 0.4,
-   "mottle": 0.04,
-   "blotch": [
-    0.6,
-    0.6,
-    0.6
-   ],
-   "blotch_amt": 0.2,
-   "smudge": 0.12,
-   "rvar": 0.07,
-   "grain": 0.12,
-   "grain_scale": 700.0,
-   "grain_stretch": 18.0,
-   "aniso": 0.45,
-   "tangent": "x",
-   "ao": 0.45,
-   "bevel": 0.008,
-   "blotch_stretch": 6.0,
-   "bands": 0.05,
-   "scratch": 0.4,
-   "scratch_col": [
-    0.92,
-    0.92,
-    0.94
+    0.025,
+    0.025,
+    0.028
    ]
+  },
+  "stencil_red": {
+   "kind": "stencil",
+   "base": [
+    0.55,
+    0.03,
+    0.02
+   ]
+  },
+  "stencil_white": {
+   "kind": "stencil",
+   "base": [
+    0.85,
+    0.85,
+    0.83
+   ]
+  },
+  "tile": {
+   "kind": "tile",
+   "base": [
+    0.035,
+    0.035,
+    0.04
+   ],
+   "rough": 0.62,
+   "period": 0.16,
+   "width": 0.008,
+   "wear": 0.55
   },
   "titanium": {
    "kind": "layered",
@@ -379,37 +957,6 @@
    "ao": 0.45,
    "bevel": 0.008
   },
-  "gunmetal": {
-   "kind": "layered",
-   "base": [
-    0.085,
-    0.085,
-    0.095
-   ],
-   "metal": 1.0,
-   "rough": 0.5,
-   "var": 0.06,
-   "mottle": 0.1,
-   "blotch": [
-    0.14,
-    0.11,
-    0.09
-   ],
-   "blotch_amt": 0.3,
-   "smudge": 0.12,
-   "grain": 0.1,
-   "grain_scale": 800.0,
-   "ao": 0.4,
-   "edge": 0.7,
-   "edge_col": [
-    0.5,
-    0.5,
-    0.52
-   ],
-   "edge_metal": 1.0,
-   "edge_w": 0.012,
-   "bevel": 0.006
-  },
   "tungsten": {
    "kind": "layered",
    "base": [
@@ -440,542 +987,6 @@
    "bevel": 0.015,
    "cells": 0.62,
    "cell_var": 0.1
-  },
-  "copper": {
-   "kind": "layered",
-   "base": [
-    0.85,
-    0.45,
-    0.28
-   ],
-   "metal": 1.0,
-   "rough": 0.3,
-   "var": 0.08,
-   "tint": [
-    0.55,
-    0.36,
-    0.2
-   ],
-   "tint_amt": 0.6,
-   "mottle": 0.08,
-   "blotch": [
-    0.3,
-    0.17,
-    0.1
-   ],
-   "blotch_amt": 0.55,
-   "smudge": 0.14,
-   "grain": 0.1,
-   "grain_scale": 700.0,
-   "grain_stretch": 16.0,
-   "aniso": 0.35,
-   "tangent": "radial_x",
-   "ao": 0.5,
-   "bevel": 0.006
-  },
-  "niobium": {
-   "kind": "layered",
-   "base": [
-    0.3,
-    0.28,
-    0.27
-   ],
-   "metal": 1.0,
-   "rough": 0.36,
-   "var": 0.08,
-   "tint": [
-    0.18,
-    0.21,
-    0.36
-   ],
-   "tint_amt": 0.9,
-   "mottle": 0.1,
-   "blotch": [
-    0.46,
-    0.3,
-    0.14
-   ],
-   "blotch_amt": 0.5,
-   "smudge": 0.14,
-   "grain": 0.1,
-   "grain_scale": 600.0,
-   "grain_stretch": 10.0,
-   "aniso": 0.3,
-   "tangent": "radial_x",
-   "ao": 0.7,
-   "ao_col": [
-    0.02,
-    0.02,
-    0.02
-   ],
-   "bevel": 0.004
-  },
-  "carbon": {
-   "kind": "carbon"
-  },
-  "black_matte": {
-   "kind": "layered",
-   "base": [
-    0.012,
-    0.012,
-    0.013
-   ],
-   "rough": 0.88,
-   "var": 0.0,
-   "mottle": 0.2,
-   "smudge": 0.05,
-   "grain": 0.1,
-   "grain_scale": 500.0,
-   "ao": 0.3,
-   "bevel": 0.0
-  },
-  "rubber": {
-   "kind": "layered",
-   "base": [
-    0.022,
-    0.022,
-    0.025
-   ],
-   "rough": 0.62,
-   "var": 0.1,
-   "mottle": 0.2,
-   "smudge": 0.1,
-   "grain": 0.6,
-   "grain_scale": 900.0,
-   "ao": 0.4,
-   "bevel": 0.0,
-   "sheen": 0.3
-  },
-  "mli_silver": {
-   "kind": "mli",
-   "base": [
-    0.86,
-    0.86,
-    0.84
-   ]
-  },
-  "mli_gold": {
-   "kind": "mli",
-   "base": [
-    0.92,
-    0.6,
-    0.2
-   ],
-   "rough": 0.2,
-   "tape": [
-    0.86,
-    0.86,
-    0.84
-   ]
-  },
-  "mli_gold_dome": {
-   "kind": "mli",
-   "base": [
-    0.95,
-    0.6,
-    0.16
-   ],
-   "rough": 0.2,
-   "crinkle": 0.95,
-   "scale": 1.5,
-   "quilt": null,
-   "dark": 0.32,
-   "ao": 0.45
-  },
-  "mli_fine": {
-   "kind": "mli",
-   "base": [
-    0.92,
-    0.62,
-    0.22
-   ],
-   "rough": 0.2,
-   "scale": 3.0,
-   "crinkle": 0.5,
-   "quilt": 0.22,
-   "tape": [
-    0.86,
-    0.86,
-    0.84
-   ]
-  },
-  "mli_silver_fine": {
-   "kind": "mli",
-   "base": [
-    0.86,
-    0.86,
-    0.84
-   ],
-   "rough": 0.22,
-   "scale": 3.0,
-   "crinkle": 0.5,
-   "quilt": 0.26
-  },
-  "beta_cloth": {
-   "kind": "cloth"
-  },
-  "cc_fin": {
-   "kind": "hot",
-   "base": [
-    0.03,
-    0.03,
-    0.032
-   ],
-   "t_root": 1250.0,
-   "t_tip": 1000.0,
-   "strength": 0.06,
-   "fins": true
-  },
-  "cc_pipe": {
-   "kind": "hot",
-   "base": [
-    0.042,
-    0.042,
-    0.045
-   ],
-   "t_root": 1400.0,
-   "t_tip": 1080.0,
-   "strength": 0.16,
-   "rough": 0.6
-  },
-  "rad_white": {
-   "kind": "layered",
-   "base": [
-    0.8,
-    0.8,
-    0.78
-   ],
-   "rough": 0.72,
-   "var": 0.06,
-   "tint": [
-    0.74,
-    0.68,
-    0.54
-   ],
-   "tint_amt": 0.5,
-   "mottle": 0.07,
-   "blotch": [
-    0.6,
-    0.54,
-    0.42
-   ],
-   "blotch_amt": 0.45,
-   "streak": 0.25,
-   "smudge": 0.07,
-   "grain": 0.06,
-   "grain_scale": 500.0,
-   "ao": 0.6,
-   "ao_dist": 0.12,
-   "edge": 0.45,
-   "edge_col": [
-    0.6,
-    0.6,
-    0.6
-   ],
-   "edge_metal": 0.6,
-   "pits": 1.3,
-   "warp": 0.07,
-   "bevel": 0.006,
-   "scratch": 0.25,
-   "scratch_col": [
-    0.5,
-    0.5,
-    0.49
-   ],
-   "scratch_rough": 0.05,
-   "patch": 0.6,
-   "rim": 0.3,
-   "rim_w": 0.07
-  },
-  "tile": {
-   "kind": "tile",
-   "base": [
-    0.035,
-    0.035,
-    0.04
-   ],
-   "rough": 0.62,
-   "period": 0.16,
-   "width": 0.008,
-   "wear": 0.55
-  },
-  "radar_face": {
-   "kind": "tile",
-   "base": [
-    0.11,
-    0.12,
-    0.115
-   ],
-   "rough": 0.55,
-   "period": 0.055,
-   "width": 0.005,
-   "depth": 0.35,
-   "tile_var": 0.06
-  },
-  "glass_dark": {
-   "kind": "glass"
-  },
-  "glass_coated": {
-   "kind": "glass",
-   "base": [
-    0.01,
-    0.006,
-    0.02
-   ],
-   "film": 310.0
-  },
-  "mirror_gold": {
-   "kind": "mirror",
-   "base": [
-    1.0,
-    0.83,
-    0.52
-   ]
-  },
-  "mirror": {
-   "kind": "mirror",
-   "base": [
-    0.95,
-    0.95,
-    0.96
-   ]
-  },
-  "hazard": {
-   "kind": "stripes",
-   "c1": [
-    0.78,
-    0.55,
-    0.02
-   ],
-   "c2": [
-    0.02,
-    0.02,
-    0.02
-   ]
-  },
-  "stencil_black": {
-   "kind": "stencil",
-   "base": [
-    0.025,
-    0.025,
-    0.028
-   ]
-  },
-  "stencil_white": {
-   "kind": "stencil",
-   "base": [
-    0.85,
-    0.85,
-    0.83
-   ]
-  },
-  "stencil_red": {
-   "kind": "stencil",
-   "base": [
-    0.55,
-    0.03,
-    0.02
-   ]
-  },
-  "kapton": {
-   "kind": "mli",
-   "base": [
-    0.8,
-    0.47,
-    0.08
-   ],
-   "rough": 0.26,
-   "metal": 0.75,
-   "scale": 2.5,
-   "crinkle": 0.45,
-   "quilt": null,
-   "dark": 0.2
-  },
-  "g10": {
-   "kind": "layered",
-   "base": [
-    0.3,
-    0.38,
-    0.14
-   ],
-   "rough": 0.42,
-   "var": 0.08,
-   "mottle": 0.1,
-   "blotch": [
-    0.4,
-    0.36,
-    0.14
-   ],
-   "blotch_amt": 0.4,
-   "smudge": 0.1,
-   "grain": 0.2,
-   "grain_scale": 450.0,
-   "grain_stretch": 6.0,
-   "ao": 0.4,
-   "bevel": 0.004,
-   "coat": 0.4
-  },
-  "connector": {
-   "kind": "layered",
-   "base": [
-    0.09,
-    0.1,
-    0.08
-   ],
-   "metal": 1.0,
-   "rough": 0.4,
-   "var": 0.06,
-   "mottle": 0.08,
-   "smudge": 0.1,
-   "grain": 0.1,
-   "grain_scale": 900.0,
-   "ao": 0.4,
-   "edge": 0.6,
-   "edge_col": [
-    0.6,
-    0.6,
-    0.6
-   ],
-   "edge_metal": 1.0,
-   "edge_w": 0.008,
-   "bevel": 0.003
-  },
-  "anod_blue": {
-   "kind": "layered",
-   "base": [
-    0.03,
-    0.12,
-    0.55
-   ],
-   "metal": 1.0,
-   "rough": 0.3,
-   "var": 0.1,
-   "mottle": 0.08,
-   "smudge": 0.1,
-   "grain": 0.08,
-   "grain_scale": 900.0,
-   "ao": 0.4,
-   "edge": 0.7,
-   "edge_col": [
-    0.75,
-    0.75,
-    0.77
-   ],
-   "edge_metal": 1.0,
-   "edge_w": 0.008,
-   "bevel": 0.003
-  },
-  "anod_red": {
-   "kind": "layered",
-   "base": [
-    0.55,
-    0.04,
-    0.04
-   ],
-   "metal": 1.0,
-   "rough": 0.3,
-   "var": 0.1,
-   "mottle": 0.08,
-   "smudge": 0.1,
-   "grain": 0.08,
-   "grain_scale": 900.0,
-   "ao": 0.4,
-   "edge": 0.7,
-   "edge_col": [
-    0.75,
-    0.75,
-    0.77
-   ],
-   "edge_metal": 1.0,
-   "edge_w": 0.008,
-   "bevel": 0.003
-  },
-  "anod_gold": {
-   "kind": "layered",
-   "base": [
-    0.8,
-    0.56,
-    0.2
-   ],
-   "metal": 1.0,
-   "rough": 0.32,
-   "var": 0.1,
-   "mottle": 0.08,
-   "smudge": 0.1,
-   "grain": 0.08,
-   "grain_scale": 900.0,
-   "ao": 0.4,
-   "edge": 0.6,
-   "edge_col": [
-    0.75,
-    0.75,
-    0.77
-   ],
-   "edge_metal": 1.0,
-   "edge_w": 0.008,
-   "bevel": 0.004
-  },
-  "braid": {
-   "kind": "layered",
-   "base": [
-    0.46,
-    0.46,
-    0.48
-   ],
-   "metal": 1.0,
-   "rough": 0.45,
-   "var": 0.05,
-   "mottle": 0.1,
-   "smudge": 0.1,
-   "grain": 0.7,
-   "grain_scale": 700.0,
-   "ao": 0.4,
-   "bevel": 0.0
-  },
-  "light_red": {
-   "kind": "flat",
-   "base": [
-    0.05,
-    0.0,
-    0.0
-   ],
-   "rough": 0.3,
-   "emit": [
-    1.0,
-    0.06,
-    0.03
-   ],
-   "emit_strength": 6.0
-  },
-  "light_green": {
-   "kind": "flat",
-   "base": [
-    0.0,
-    0.05,
-    0.0
-   ],
-   "rough": 0.3,
-   "emit": [
-    0.05,
-    1.0,
-    0.2
-   ],
-   "emit_strength": 6.0
-  },
-  "light_white": {
-   "kind": "flat",
-   "base": [
-    0.05,
-    0.05,
-    0.05
-   ],
-   "rough": 0.3,
-   "emit": [
-    1.0,
-    0.95,
-    0.85
-   ],
-   "emit_strength": 8.0
   }
  },
  "objects": [
@@ -993,6 +1004,10 @@
   "Decal_ACS-04.001",
   "Decal_ACS-04.002",
   "Decal_ACS-04.003",
+  "Decal_ACS-31",
+  "Decal_ACS-31.001",
+  "Decal_ACS-31.002",
+  "Decal_ACS-31.003",
   "Decal_DANGER__CLASS_4_",
   "Decal_DANGER__CLASS_4_.001",
   "Decal_H2O_THERMAL_STOR",
@@ -1031,6 +1046,8 @@
   "ForwardBus",
   "ForwardBus_Detail",
   "ForwardBus_Mount",
+  "Jammer_Dorsal",
+  "Jammer_Ventral",
   "LaserTurret_Ball",
   "LaserTurret_BallDetail",
   "LaserTurret_Collar",
@@ -1494,6 +1511,14 @@
   "MainRad_S7_Panel5",
   "MainRad_S7_Panel6",
   "MainRad_S7_Panel7",
+  "NoseDish",
+  "NoseDish_Feed",
+  "NoseDish_Gimbal",
+  "NoseDish_Mesh",
+  "NoseDish_Mount",
+  "NoseDish_Mount.001",
+  "NoseDish_Pitch",
+  "NoseDish_Yaw",
   "PDLaser_1_Az",
   "PDLaser_1_Base",
   "PDLaser_1_El",
@@ -1534,6 +1559,7 @@
   "PD_fwd_ventral_El",
   "PD_fwd_ventral_Gun",
   "PD_fwd_ventral_Mount",
+  "Peltast",
   "PowerModule",
   "PowerModule_Detail",
   "PowerModule_Mount",
@@ -1750,9 +1776,14 @@
   "ShadowShield",
   "ShadowShield_Detail",
   "ShadowShield_Mount",
+  "SignalsModule",
+  "SignalsModule_Antennas",
+  "SignalsModule_Arrays",
+  "SignalsModule_Mount",
   "Spine",
   "Spine_Detail",
   "Spine_Mount",
+  "TankAdapter_Fwd",
   "TankCage_Adapter",
   "TankCage_Frames",
   "TankCage_Plumbing",
@@ -1766,6 +1797,9 @@
   "ThrusterPod_Fwd2",
   "ThrusterPod_Fwd3",
   "ThrusterPod_Fwd4",
+  "Trunk",
+  "Trunk_Detail",
+  "Trunk_Mount",
   "WeaponsModule",
   "WeaponsModule_Detail",
   "WeaponsModule_Mount"

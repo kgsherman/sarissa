@@ -37,11 +37,11 @@ if [ "$WHAT" = all ] || [ "$WHAT" = ships ]; then
   echo "== 1. Blender: export the models"
   mkdir -p "$PROJ/source"
   MAT="$PROJ/source/materials.json"
+  rm -f "$MAT"    # each export adds its materials to this file
   for ship in $SHIPS; do
     for blend in "$ROOT/ships/$ship/${ship}"_*.blend; do
       [ -f "$blend" ] || { echo "no saved variants of '$ship': build with tools/build.py --ship $ship --save auto"; exit 1; }
       blender_export "$blend" "$PROJ/source/$(basename "$blend" .blend).glb" $MAT || exit 1
-      MAT=""      # every ship uses the same material library: write it once
     done
   done
   python "$ROOT/tools/viewer_manifest.py" "$PROJ/source/ships.json" $SHIPS || exit 1

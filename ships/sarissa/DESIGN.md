@@ -14,7 +14,7 @@ is sized from published figures and first-order physics.
 |---|---|
 | Fusion is the only conceit | One linear D–He3 fusion engine gives both thrust and electrical power. No reactionless drives, shields, artificial gravity or exotic materials. |
 | No crew | No pressurised volume, windows, airlocks, life support or spin section. The "brain" is a small armoured computer vault; the ship is flown by remote link or on its own. |
-| Launchable today | Every module fits an 8.4 m fairing (SLS / Starship class) and is assembled in orbit, like the ISS truss. The 8.7 m tank ring frames go up in halves. |
+| Launchable today | Every module fits an 8.4 m fairing (SLS / Starship class) and is assembled in orbit, like the ISS truss. The 10.7 m tank ring frames go up in segments. |
 | Heat is the real enemy | A warship's size is set by radiator area. Radiators are fragile, so they retract into armoured bays and the ship lives off heat sinks while it is being shot at. |
 | Mostly propellant | High exhaust velocity still needs reaction mass. Liquid hydrogen is 71 kg/m³, so the tanks are the biggest thing on the ship. |
 
@@ -45,15 +45,15 @@ Long axis is the thrust axis. Stations are metres from the aft end of the nozzle
 | 21 – 30.5 | Power and heat-sink module | Four closed-Brayton turbo-alternators, six lithium heat-sink drums, aft point-defence pair, aft thruster pods |
 | 30.5 – 64 | Spine and main radiators | 2.6 m square truss. Seven radiator bays per side, 2 → 8 panels each, stepped to follow the shadow cone |
 | 64 – 67 | Aft adapter | Struts from the spine out to the six cage rails, pressurant bottles on the axis, main feed valve |
-| 67 – 98 | Reaction mass | Fourteen 2.6 m liquid-hydrogen tanks in two banks of seven (six round one), caged by six rails between three ring frames; laser directors, dishes and cryocoolers on the mid frame |
+| 67 – 98 | Reaction mass | Fourteen 3.2 m liquid-hydrogen tanks in two banks of seven (six round one), caged by six rails between three ring frames; laser directors, dishes and cryocoolers on the mid frame |
 | 98 – 111 | Weapons and service module | Octagonal, 7 m across flats. Four 16-cell missile batteries on the diagonals, forward point-defence pair, service radiators, water heat sink, forward thruster pods |
 | 111 – 119 | Forward bus | Tapered, faceted armour. Laser generator bank, computer vault, four radar faces, infrared search sensors, star trackers |
 | 119 – 126 | Main laser turret | Roll ring, fork, 4.3 m ball with a 3 m aperture |
 
-Overall: about 126 m long (141 m for the long-range variant, section 10), 8.7 m across the tank cage (the same as the original tank section), 28 m across the open radiators, under 9 m wide with everything retracted.
+Overall: about 126 m long (141 m for the long-range variant, section 10), 10.7 m across the tank cage (the hull ahead of it is 7 m across flats), 28 m across the open radiators, 10.7 m wide with everything retracted.
 
 Layout logic:
-- **Everything lies in one plane.** Both radiator sets extend along ±Y only. Seen edge-on or nose-on the ship is 8.7 m wide, so it can keep its smallest face toward a threat.
+- **Everything lies in one plane.** Both radiator sets extend along ±Y only. Seen edge-on or nose-on the ship is 10.7 m wide, so it can keep its smallest face toward a threat. The tank cage is the widest part and stands about 1.6 m proud of the armoured hull ahead of it all round.
 - **The engine is as far from the electronics as possible**, with the tanks in between as extra shielding.
 - **Weapons sit forward** where they can all bear on a target ahead while the ship presents its nose.
 - **Radiators step outward toward the bow** because the shield's shadow widens with distance; a rectangular wing would poke out into the neutron flux and scatter it into the ship.
@@ -63,9 +63,9 @@ Layout logic:
 These are design targets, not performance claims. Fusion figures are the conceit.
 
 **Propulsion.** 750 MW D–He3 linear fusion engine; about 450 MW ends up in the exhaust.
-- Cruise: Isp 10,000 s, 9 kN, 0.09 kg/s of hydrogen. About 1.6 milli-g fully loaded.
-- Combat: extra hydrogen injected into the nozzle, Isp 2,500 s, 37 kN, 1.5 kg/s. About 7 milli-g.
-- Propellant: 68 t LH2 in fourteen 69 m³ tanks (966 m³). Loaded mass about 545 t, dry (armed) about 475 t, Δv about 13 km/s in cruise mode. The long-range variant (section 10) carries 103 t in twenty-one tanks: loaded about 590 t, dry about 487 t, Δv about 19 km/s.
+- Cruise: Isp 10,000 s, 9 kN, 0.09 kg/s of hydrogen. About 1.5 milli-g fully loaded.
+- Combat: extra hydrogen injected into the nozzle, Isp 2,500 s, 37 kN, 1.5 kg/s. About 6.5 milli-g.
+- Propellant: 104 t LH2 in fourteen 105 m³ tanks (1,464 m³). Loaded mass about 590 t, dry (armed) about 485 t, Δv about 19 km/s in cruise mode. The long-range variant (section 10) carries 155 t in twenty-one tanks: loaded about 660 t, dry about 502 t, Δv about 27 km/s.
 - The engine is assumed to reach ~5 kW/kg, several times better than the Princeton studies claim. That is the generous part of the conceit.
 
 **Heat rejection, deployed.** About 110 MW lands in the engine walls, coils and shield.
@@ -206,28 +206,42 @@ and real spacecraft stay far cleaner than ground vehicles.
 The two 8.4 m tanks in tandem were replaced by a caged cluster, following a reference image of
 clustered reaction-mass tanks: white barrels, gold gored dome blankets, grey cradle rings, rails carrying
 orange lines, a ring bulkhead with a ring manifold, stencilled `RM / nn` labels and colour chips.
-The cluster was first built 10.7 m across and then resized to fit the original 8.7 m envelope.
+The cluster was first built 10.7 m across, then resized to fit the original 8.7 m envelope, and later
+put back to 10.7 m (see "Back to the wide cluster" below). The table gives the ship as it is now.
 The renders and `.blend` from before this pass are in `renders/before_tank_pass/`.
 
 | Item | As built |
 |---|---|
-| Tanks | Fourteen, 2.6 m diameter, 13.6 m pole to pole, 69 m³ each. Two banks of seven: six on a 2.87 m radius round one on the axis. Forward bank is RM 01–07, aft bank RM 08–14; 07 and 14 are the hidden centre tanks |
+| Tanks | Fourteen, 3.2 m diameter, 13.6 m pole to pole, 105 m³ each. Two banks of seven: six on a 3.53 m radius round one on the axis. Forward bank is RM 01–07, aft bank RM 08–14; 07 and 14 are the hidden centre tanks |
 | Barrel | Gold blanket under a white-painted stand-off shell in three courses of eight plates, with a level-sensor slot, an access door and colour chips marking service stations |
 | Domes | Gold blanket in twelve gores, pulled in along each seam, with a pole fitting |
 | Cradle | A machined band at each end of every barrel with latch blocks on the outward face; fibreglass links from the bands to the rails, bumper pads to the centre tank |
-| Cage | Six box rails in the gaps between outer tanks, three ring frames with spokes to a hub. The rails carry the thrust and line up with the skin of the weapons module. The dorsal and ventral rails double as cable raceways |
+| Cage | Six box rails in the gaps between outer tanks, three ring frames with spokes to a hub. The rails carry the thrust. The forward frame is a deep bulkhead that steps the load in from the rails (4.6 m radius) to the skin of the weapons module (3.5 to 3.8 m). The dorsal and ventral rails double as cable raceways |
 | Plumbing | A feed ring manifold at the aft end of each bank and a vent ring at the forward end, with an isolation valve per tank; the main feed runs along the ventral rail, vents along the dorsal rail; orange lines are Kapton-wrapped |
 | Relocated | Laser directors, dishes and cryocoolers to the mid frame; forward thruster pods to the forward frame; pressurant bottles on the axis inside the aft adapter |
 
 Why a cluster is defensible and not only a style choice:
 - **Damage tolerance.** A hit costs one fourteenth of the reaction mass, and that tank can be valved off.
-- **Launch.** A 2.6 m tank fits almost any launcher.
+- **Launch.** A 3.2 m tank fits most launchers.
 - **Structure.** Thrust goes through the rails, so the cryogenic tanks hang from low-conductivity links and the outer ones can be swapped by the servicing arm.
 
-What it costs at this diameter:
-- **About 36% less hydrogen** in the same length: 68 t against 107 t for the two big tanks. Circles packed in a circle waste space. Δv in cruise mode falls from about 20 to about 13 km/s.
-- To get the reaction mass back without growing the diameter, the section would need to be about 15 m longer (each extra metre of bank adds about 37 m³).
-- More tank surface per tonne of hydrogen, so more boil-off to remove. Two cryocoolers on the mid frame stand in for that; they were not resized.
+What it costs:
+- **Width.** Circles packed in a circle waste space, so the cluster has to be 10.7 m across to hold what two 8.4 m tanks held (104 t against 107 t).
+- More tank surface per tonne of hydrogen than two big tanks, so more boil-off to remove. Two cryocoolers on the mid frame stand in for that; they were not resized.
+
+### Back to the wide cluster
+
+The slim cluster (2.6 m tanks, 8.7 m cage) held 68 t, 36% less than the two big tanks, and the only
+reason for it was a rule that the hull stay inside 8.7 m. That rule has been dropped from the design
+language: it was a look, and the physical limits that matter here are the shadow cone and the launch fairing.
+
+- The radii grew by 1.6 / 1.3: tanks 3.2 m, tank ring 3.53 m, rails 4.58 m, frame rim 5.35 m. Lengths did not change, so the ship is no longer.
+- Each tank holds 105 m³ against 69 m³. Standard: 104 t against 68 t. Long-range: 155 t against 103 t.
+- The shadow cone allows about 17 m radius at the aft frame, so the wider cage is well inside it.
+- Dry mass is taken as about 10 t more (standard) and 15 t more (long-range) for the larger tanks, frames and rails. First-order, like the other mass figures.
+- Costs: the cage stands about 1.6 m proud of the armoured hull all round, so nose-on the outer tanks are exposed past the forward bulkhead; nose-on area grows by about half; the ring frames go up in more segments; acceleration is about 8% lower fully loaded.
+- The forward frame became a bulkhead with the old 3.5 m inner radius, so it still closes on the weapons module. No struts were added forward of it.
+- The slim ship is still buildable: `--set tank_width=1.0`. Its stills are in `renders/slim_tanks/`. The kit default for a tank cluster is still the slim size; the Sarissa asks for the wide one.
 
 ### Two variants: standard (two banks) and long-range (three banks)
 
@@ -239,11 +253,11 @@ default (`renders/`, `sarissa_standard.blend`), the long-range ship is `--varian
 | | Standard: two banks | Long-range: three banks |
 |---|---|---|
 | Tanks | 14 (RM 01–14) | 21 (RM 01–21, numbered from the forward bank aft) |
-| Hydrogen | 966 m³, 68 t | 1,449 m³, 103 t (the original two big tanks held 107 t) |
+| Hydrogen | 1,464 m³, 104 t | 2,196 m³, 155 t (the original two big tanks held 107 t) |
 | Tank section | 30.9 m | 46.4 m (one more bank and ring frame, +15.45 m) |
 | Ship length | 125.9 m | 141.4 m |
-| Diameter | 8.7 m | 8.7 m, unchanged |
-| Δv, cruise mode | about 13 km/s | about 19 km/s |
+| Diameter | 10.7 m | 10.7 m, unchanged |
+| Δv, cruise mode | about 19 km/s | about 27 km/s |
 
 - The third bank is identical to the other two, so it adds no new part types: seven tanks, 15.45 m of
   rail, one ring frame, one feed and one vent manifold.
@@ -252,9 +266,9 @@ default (`renders/`, `sarissa_standard.blend`), the long-range ship is `--varian
 - The long-range ship has two mid frames. The four laser directors sit on the forward one, which shortens their
   fibre run from the weapons module; the dishes and the fill umbilical stay on the aft one. Each mid
   frame carries a pair of cryocoolers and vent tees, so cooling grows with the tank count.
-- The Δv figure assumes about 12 t of extra dry mass (seven tanks at about 1.1 t, rails, frame,
+- The Δv figure assumes about 17 t of extra dry mass (seven tanks at about 1.7 t, rails, frame,
   plumbing, two cryocoolers). It is a first-order estimate like the other mass figures.
-- Costs: about 47 t more loaded mass, so about 8% lower acceleration at the same thrust; a longer
+- Costs: about 70 t more loaded mass, so about 11% lower acceleration at the same thrust; a longer
   cage to keep stiff; and a longer target side-on. Nose-on, the ship is no larger.
 
 ## Sources

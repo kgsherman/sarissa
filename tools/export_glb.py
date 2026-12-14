@@ -197,8 +197,16 @@ print(f"INFO exported {out_glb} ({os.path.getsize(out_glb) / 1e6:.1f} MB) in {ti
 
 if mat_json:
     used_mats = sorted({sl.material.name for o in bpy.data.objects if o.type == 'MESH' for sl in o.material_slots if sl.material})
-    names = sorted(o.name for o in bpy.data.objects if o.type in ('MESH', 'EMPTY'))
+    names = {o.name for o in bpy.data.objects if o.type in ('MESH', 'EMPTY')}
+    mat_out = {k: v for k, v in params.items() if k in used_mats}
+    if os.path.exists(mat_json):
+        # one file serves every ship: add this ship's materials to what the earlier exports wrote
+        # (the export scripts delete the file before the first ship)
+        with open(mat_json, encoding="utf-8") as f:
+            old = json.load(f)
+        mat_out = {**old.get("materials", {}), **mat_out}
+        names |= set(old.get("objects", []))
     with open(mat_json, "w", encoding="utf-8") as f:
-        json.dump({"materials": {k: v for k, v in params.items() if k in used_mats}, "objects": names}, f, indent=1)
-    print(f"INFO wrote {mat_json}: {len(used_mats)} materials, {len(names)} objects")
+        json.dump({"materials": dict(sorted(mat_out.items())), "objects": sorted(names)}, f, indent=1)
+    print(f"INFO wrote {mat_json}: {len(mat_out)} materials, {len(names)} objects")
 print(f"INFO total {time.time() - t0:.1f}s")

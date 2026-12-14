@@ -18,7 +18,6 @@ physics, manufacturing or servicing.
 | Heat is the real enemy | Radiator area sets the size of the ship. Radiators are fragile, so they fold into armoured bays, and the ship lives off heat sinks while it is being shot at. |
 | Mostly propellant | High exhaust velocity still needs reaction mass, and liquid hydrogen is 71 kg/m³. Tanks are the largest thing on any ship. |
 | Everything has a job | No part is decoration. If you cannot say what an object does, how it is held on and what feeds it, it does not go on. Each ship's design document lists its parts with their reasons. |
-| Stay slim | The hull stays inside the 8.7 m envelope. A ship that needs more of something gets longer, not fatter. |
 
 Two physical rules shape the aft end of every ship:
 
@@ -72,8 +71,8 @@ carries and what is mounted on them.
   part repeated, as they would be in production. Variety comes from wear and finish, not from
   redesigning each copy.
 
-Proportions that recur: 8.7 m outside diameter; 4.8 m spine bays; 2.6 m tanks in rings of six round
-one; radiator panels 4.4 m × 1.55 m (main) and 3.2 m × 1.4 m (service); plate armour panels about
+Proportions that recur: 4.8 m spine bays; tanks in rings of six round one (3.2 m across on the
+Sarissa, 2.6 m as the kit default); radiator panels 4.4 m × 1.55 m (main) and 3.2 m × 1.4 m (service); plate armour panels about
 1 to 2 m across; bolts 2 to 6 cm.
 
 ## 4. Surfaces
@@ -133,7 +132,7 @@ show one assembly and how it works. The interactive viewers use the same sun dir
    radiators, tank cluster, bus, guns, pods, dishes) with their dimensions set for this ship.
 4. **Write new parts for what is new**, with the toolkit, following sections 3 to 5. Give every
    object a job and a name that says what it is.
-5. **Check it**: nothing outside the shadow cone, nothing outside the envelope unless it folds,
+5. **Check it**: nothing outside the shadow cone,
    radiators and doors fold without collisions, every module has a load path to its neighbours.
 6. **Look at it from every side** in renders, close up, before calling it done. Then check the
    viewers in motion.

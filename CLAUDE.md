@@ -1,8 +1,9 @@
 # Working in this repository
 
 This project designs realistic near-future spacecraft and builds them procedurally in Blender, with
-interactive viewers. It holds one finished ship, the Sarissa-class ACS, and the kit to design more
-in the same language.
+interactive viewers. It holds one finished ship, the Sarissa-class ACS, a second in progress (the Peltast, a
+communications and electronic-warfare ship in `ships/peltast/`), and the kit to design more in the
+same language.
 
 ## Read first
 
@@ -30,8 +31,8 @@ in the same language.
   near-future engineering. Uncrewed.
 - **The look is ultrarealistic and grounded:** it should look like it could be built today. Every
   added part needs a physical reason, stated in the design document.
-- **Keep the slim silhouette.** Check the envelope before growing a section; make the ship longer
-  rather than wider.
+- **No fixed hull width.** A section may be as wide as its job needs, as long as it stays inside the
+  shadow cone and the design document says why.
 - **One pass at a time.** The Sarissa was done as design, then geometry detail, then materials, then
   section-by-section revisions, each reviewed before the next. Do the same.
 - **When offering alternatives, expect to keep both.** Build them as variants of one definition, not

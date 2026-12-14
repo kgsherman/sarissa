@@ -15,12 +15,16 @@ from .. import mats
 from ..ship import Part
 from .ref import *
 
-TR = 1.30                     # tank radius
+BASE_R = {"TR": 1.30,         # tank radius
+          "RING_R": 2.87,     # radius of the circle the six outer tank axes sit on
+          "RAIL_R": 3.72,     # cage longerons, in the gaps between outer tanks
+          "RIM_R": 4.35,      # outer radius of the ring frames = the old tank section's armour radius
+          "FRAME_RIN": 3.50}  # inner radius of the ring frames
+WIDTH = 1.0                   # radial scale of the cluster being built (configure): 1 is the 8.7 m cage
+TR, RING_R, RAIL_R, RIM_R, FRAME_RIN = (BASE_R[k] for k in ("TR", "RING_R", "RAIL_R", "RIM_R", "FRAME_RIN"))
 DOME_H = 0.90                 # dome height (elliptical, gored blanket)
-RING_R = 2.87                 # radius of the circle the six outer tank axes sit on
-RAIL_R = 3.72                 # cage longerons, in the gaps between outer tanks
-RIM_R = 4.35                  # outer radius of the ring frames = the old tank section's armour radius
-FRAME_RIN = 3.50              # inner radius of the ring frames
+BULKHEAD_RIN = 3.50           # inner radius of the forward frame: it closes on the module ahead whatever the width
+BULKHEAD = True               # the forward frame is that bulkhead (configure); False leaves it open like the others
 HUB_R = 0.55
 BANK_LEN = 13.60              # one bank, pole to pole
 X_FWD_REF = 97.90             # forward face of the section with two banks; the forward modules are modelled against it
@@ -30,6 +34,13 @@ GAP_PHI = [radians(30 + 60 * k) for k in range(6)]
 LABEL_PSI = {0: 18, 60: 42, 120: 138, 180: 162, 240: 222, 300: 318}
 CLASS_WORD = "SARISSA"        # class name stencilled on every tank; TankCluster sets it from the ship
 TANK_VOLUME = pi * TR * TR * (BANK_LEN - 2 * DOME_H) + 2 * (2 / 3) * pi * TR * TR * DOME_H
+VOLUME_SCALE = 1.0            # scale ** 3 of the cluster being built: what one tank really holds
+
+
+def _vol():
+    """One tank's volume as stencilled on it, for the cluster being built."""
+    v = TANK_VOLUME * VOLUME_SCALE
+    return f"{v:.0f}" if v >= 10 else f"{v:.1f}"
 
 
 def _layout(n):
@@ -48,9 +59,20 @@ def _layout(n):
     return frames, banks
 
 
-def configure(n_banks=2):
-    """Set the number of tank banks. Everything forward of the section moves by DX."""
+def tank_volume(width=1.0):
+    """Volume of one tank, m3, in a cluster of the given radial scale."""
+    r = BASE_R["TR"] * width
+    return pi * r * r * (BANK_LEN - 2 * DOME_H) + 2 * (2 / 3) * pi * r * r * DOME_H
+
+
+def configure(n_banks=2, width=1.0, bulkhead=True):
+    """Set the number of tank banks and the radial scale of the cluster (tank, ring, rail and frame
+    radii; lengths stay). Everything forward of the section moves by DX."""
     global N_BANKS, FRAMES, BANKS, MID_FRAMES, X_R1, X_RF, N_TANKS, DX
+    global WIDTH, TR, RING_R, RAIL_R, RIM_R, FRAME_RIN, TANK_VOLUME, BULKHEAD
+    WIDTH, BULKHEAD = width, bulkhead
+    TR, RING_R, RAIL_R, RIM_R, FRAME_RIN = (BASE_R[k] * width for k in ("TR", "RING_R", "RAIL_R", "RIM_R", "FRAME_RIN"))
+    TANK_VOLUME = tank_volume(width)
     N_BANKS = n_banks
     FRAMES, BANKS = _layout(n_banks)
     MID_FRAMES = FRAMES[1:-1]
@@ -66,18 +88,24 @@ def _mid(fr):
     return (fr[0] + fr[1]) / 2
 
 
+def _equip_frames():
+    """Ring frames that carry equipment: the mid frames, or the aft frame of a single bank (its forward
+    frame has the thruster pods)."""
+    return MID_FRAMES if MID_FRAMES else [X_R1]
+
+
 def _up(f, ph):
     """Turn a radial frame round when its glyph-up direction would point toward ventral."""
     return f @ RZ(pi) if cos(ph) > 0 else f
 
 
 def pd_laser_frames():
-    xm = _mid(MID_FRAMES[-1])                 # the forward-most mid frame: shortest fibre run from the weapons module
+    xm = _mid(_equip_frames()[-1])            # the forward-most mid frame: shortest fibre run from the weapons module
     return [radial_frame(radians(a), xm, RIM_R + 0.05) for a in (45, 135, 225, 315)]
 
 
 def dish_frames():
-    xm = _mid(MID_FRAMES[0])
+    xm = _mid(_equip_frames()[0])
     return [radial_frame(radians(75), xm, RIM_R + 0.05), radial_frame(radians(255), xm, RIM_R + 0.05)]
 
 
@@ -160,7 +188,7 @@ def _tank(root, pt_deg, xa, xb, num):
         up = 1.0 if cos(psi) > 0 else -1.0                 # which way round the barrel is "up" for the lettering
         mb.text(f"RM / {num:02d}", 0.36, matrix=_up(radial_frame(psi + up * 0.11 / rt, xm, rt), psi),
                 mat='stencil_black', bend=rt, bold=0.03)
-        mb.text(f"{CLASS_WORD}   LH2   {TANK_VOLUME:.0f} m3   20 K", 0.085,
+        mb.text(f"{CLASS_WORD}   LH2   {_vol()} m3   20 K", 0.085,
                 matrix=_up(radial_frame(psi - up * 0.2 / rt, xm, rt), psi), mat='stencil_black', bend=rt)
         # colour chips mark fill, vent and sensor stations for the servicing arm's cameras
         for (dx_, dpsi, sx_, sy_, m_) in ((-course - 0.9, 0.12, 0.3, 0.13, 'paint_orange'),
@@ -184,6 +212,28 @@ def _tank(root, pt_deg, xa, xb, num):
         mb.cyl(0.14, 0.2, loc=(xp + sg * 0.02, cy, cz), axis=X, mat='steel_satin', segs=18)
         mb.flange((xp - sg * 0.09, cy, cz), X, 0.09, n=8, t=0.03, lip=0.06)
     return mb.build(parent=root)
+
+
+def single_tank(root, clock_deg, radius, xa, xb, num, class_word, label_deg=None, tank_r=None):
+    """One library tank on its own, outside a cluster: axis at `radius` from the ship's axis at clock
+    angle `clock_deg`, pole to pole from xa to xb (BANK_LEN apart for the standard 69 m3 tank).
+    label_deg is the clock angle, round the tank, of its lettering (default: facing straight out).
+    tank_r is the tank's own radius (default: the kit's 1.3 m; 1.6 m is the Sarissa's)."""
+    global RING_R, CLASS_WORD, VOLUME_SCALE, TR, TANK_VOLUME
+    saved = (RING_R, CLASS_WORD, VOLUME_SCALE, LABEL_PSI.get(clock_deg), TR, TANK_VOLUME)
+    RING_R, CLASS_WORD, VOLUME_SCALE = radius, class_word.upper(), 1.0
+    if tank_r is not None:
+        TR, TANK_VOLUME = tank_r, tank_volume(tank_r / BASE_R["TR"])
+    LABEL_PSI[clock_deg] = clock_deg if label_deg is None else label_deg
+    try:
+        return _tank(root, clock_deg, xa, xb, num)
+    finally:
+        RING_R, CLASS_WORD, VOLUME_SCALE = saved[:3]
+        TR, TANK_VOLUME = saved[4:]
+        if saved[3] is None:
+            del LABEL_PSI[clock_deg]
+        else:
+            LABEL_PSI[clock_deg] = saved[3]
 
 
 def _ring_frame(mb, xa, xb, r_in, tag):
@@ -240,8 +290,9 @@ def _manifold(mb, x, r, x_pole, brackets_to=None, mat='kapton'):
 
 # ------------------------------------------------------------------------------
 def build(root):
-    print(f"INFO tanks: {N_TANKS} x {TANK_VOLUME:.1f} m3 = {N_TANKS * TANK_VOLUME:.0f} m3, "
-          f"{N_TANKS * TANK_VOLUME * 0.0708:.1f} t LH2, envelope radius {RIM_R:.2f} m")
+    v1 = TANK_VOLUME * VOLUME_SCALE
+    print(f"INFO tanks: {N_TANKS} x {v1:.1f} m3 = {N_TANKS * v1:.0f} m3, "
+          f"{N_TANKS * v1 * 0.0708:.1f} t LH2, envelope radius {RIM_R * VOLUME_SCALE ** (1 / 3):.2f} m")
     mb = MB("TankCage_Adapter")
     # ---- aft adapter: spine corners fan out to the six cage rails ------------------------------
     xs = X_SPINE_FWD
@@ -280,9 +331,9 @@ def build(root):
     mb = MB("TankCage_Frames")
     nf = len(FRAMES)
     for i, fr in enumerate(FRAMES):
-        tag = f"FRAME {i + 1}   " + (f"AFT BANK   7 x {TANK_VOLUME:.0f} m3 LH2" if i == 0 else
-                                     f"FWD BANK   7 x {TANK_VOLUME:.0f} m3 LH2" if i == nf - 1 else "MID")
-        _ring_frame(mb, fr[0], fr[1], FRAME_RIN, tag)
+        tag = f"FRAME {i + 1}   " + (f"AFT BANK   7 x {_vol()} m3 LH2" if i == 0 else
+                                     f"FWD BANK   7 x {_vol()} m3 LH2" if i == nf - 1 else "MID")
+        _ring_frame(mb, fr[0], fr[1], min(FRAME_RIN, BULKHEAD_RIN) if (i == nf - 1 and BULKHEAD) else FRAME_RIN, tag)
     for i, bank in enumerate(BANKS):                       # centre-tank pole trunnions
         mb.cylx(FRAMES[i][1], bank[0], 0.12, mat='steel_satin', segs=14)
         mb.cylx(bank[1], FRAMES[i + 1][0], 0.12, mat='steel_satin', segs=14)
@@ -365,13 +416,14 @@ def build(root):
         vents.append(xv)
     for xman in feeds:                                     # feed risers out to the main line on the ventral rail
         mb.tube([polar(RING_R, GAP_PHI[4], xman), polar(RAIL_R + 0.1, GAP_PHI[4], xman)], 0.075, mat='kapton', segs=10)
-        mb.valve(polar(3.2, GAP_PHI[4], xman), polar(1.0, GAP_PHI[4]), 0.075, act=X)
+        mb.valve(polar(3.2 * WIDTH, GAP_PHI[4], xman), polar(1.0, GAP_PHI[4]), 0.075, act=X)
     for xman in vents:                                     # vent risers out to the dorsal rail line
         mb.tube([polar(RING_R, GAP_PHI[1], xman), polar(RAIL_R + 0.1, GAP_PHI[1], xman)], 0.05, mat='kapton', segs=8)
 
     # ---- equipment on the mid frames ----------------------------------------------------------------------
     # laser directors on the forward-most mid frame, dishes on the aft-most; with two banks that is the same frame
-    pads = [(a, _mid(MID_FRAMES[-1])) for a in (45, 135, 225, 315)] + [(a, _mid(MID_FRAMES[0])) for a in (75, 255)]
+    eq = _equip_frames()
+    pads = [(a, _mid(eq[-1])) for a in (45, 135, 225, 315)] + [(a, _mid(eq[0])) for a in (75, 255)]
     for a_deg, xp in pads:                                 # mounting pads for the laser directors and dishes
         mb.push(radial_frame(radians(a_deg), xp, RIM_R))
         mb.box((1.15, 1.15, 0.05), loc=(0, 0, 0.025), mat='alu')
@@ -379,7 +431,7 @@ def build(root):
         for sx in (-0.5, 0.5):
             mb.rod((sx, 0, 0.0), (sx * 0.4, 0, -0.5), 0.03, mat='titanium', segs=6)
         mb.pop()
-    for fr in MID_FRAMES:
+    for fr in eq:
         xm2 = _mid(fr)
         for a_deg in (0, 180):                             # zero-boil-off cryocoolers with their own radiators, a pair per mid frame
             mb.push(radial_frame(radians(a_deg), xm2, RIM_R))
@@ -404,7 +456,7 @@ def build(root):
             mb.cyl(0.05, 0.12, loc=(0.38, 0, 0.63), axis=X, mat='steel', segs=12, r2=0.085)
             mb.cyl(0.05, 0.12, loc=(-0.38, 0, 0.63), axis=-X, mat='steel', segs=12, r2=0.085)
             mb.pop()
-    mb.push(radial_frame(radians(120), _mid(MID_FRAMES[0]), RIM_R))        # fill / drain umbilical
+    mb.push(radial_frame(radians(120), _mid(eq[0]), RIM_R))        # fill / drain umbilical
     mb.box((0.44, 0.9, 0.16), loc=(0, 0, 0.08), mat='paint_grey')
     for sy in (-0.22, 0.22):
         mb.cyl(0.13, 0.14, loc=(0, sy, 0.2), axis=Z, mat='steel_satin', segs=18)
@@ -424,6 +476,11 @@ class TankCluster(Part):
     """Reaction-mass section: liquid-hydrogen tanks in banks of seven inside a cage of six rails.
 
     banks: number of banks (2 on the standard reference ship, 3 on the long-range one); each adds 15.45 m.
+    width: radial scale of the cluster. 1 is the slim 8.7 m cage of 2.6 m tanks; the Sarissa uses 1.6 / 1.3
+    (3.2 m tanks, 10.7 m cage). Lengths do not change, so a wider cluster holds width ** 2 as much.
+    bulkhead: the forward frame closes in to 3.5 m radius to meet a 7 m module. False leaves it an open
+    frame like the others, for a ship that joins something else to the rail ends.
+    One bank works too: the equipment that sits on the mid frames moves to the aft frame.
     Publishes the mounts PDLaser_1..4 (forward-most mid frame), CommDish_Dorsal and CommDish_Ventral
     (aft-most mid frame) and ThrusterPod_Fwd1..4 (forward frame). Its aft adapter picks up the four
     corners of a spine truss.
@@ -439,20 +496,26 @@ class TankCluster(Part):
         [r"^TankCage_Adapter", "Tank section adapter", "Spine-to-cage struts, helium pressurant bottles and the main feed valve"],
     ]
 
-    def __init__(self, banks=2, **kw):
+    def __init__(self, banks=2, width=1.0, bulkhead=True, **kw):
         super().__init__(**kw)
         self.banks = banks
-        configure(banks)
+        self.width = width
+        self.bulkhead = bulkhead
+        configure(banks, width, bulkhead)
         self.LENGTH = X_RF[1] - X_SPINE_FWD
         self.n_tanks = N_TANKS
-        self.volume = N_TANKS * TANK_VOLUME               # m3
+        self.volume = N_TANKS * TANK_VOLUME * self.scale ** 3      # m3
         self.hydrogen_t = self.volume * 0.0708            # tonnes of liquid hydrogen
         self.extra_length = DX                            # compared with two banks
+        self.NOTES = [list(n) for n in self.NOTES]
+        self.NOTES[0][2] = (f"{TANK_VOLUME * self.scale ** 3:.0f} m³ of liquid hydrogen at 20 K, "
+                            f"{2 * TR * self.scale:.1f} m across")
 
     def build(self, ship, mount):
-        global CLASS_WORD
-        configure(self.banks)
+        global CLASS_WORD, VOLUME_SCALE
+        configure(self.banks, self.width, self.bulkhead)
         CLASS_WORD = ship.class_word.upper()
+        VOLUME_SCALE = self.scale ** 3
         build(mount)
         for i, f in enumerate(pd_laser_frames()):
             ship.mounts[f"PDLaser_{i + 1}"] = self.frame(f)

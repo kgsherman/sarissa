@@ -3,7 +3,7 @@
 A realistic near-future uncrewed warship, modelled procedurally in Blender and shown in an interactive
 viewer.
 
-**[Open the viewer](https://kgsherman.github.io/sarissa/)** (needs WebGL 2; about 66 MB to load)
+**[Open the viewer](https://kgsherman.github.io/sarissa/)** (needs WebGL 2; about 75 MB to load)
 
 ![The Sarissa-class in cruise configuration, radiators deployed](images/cruise_front.jpg)
 
@@ -24,12 +24,12 @@ The same generator builds both; the long-range ship has a third bank of hydrogen
 | | Standard | Long-range |
 |---|---|---|
 | Length | 125.9 m | 141.4 m |
-| Hydrogen tanks | 14 × 69 m³ | 21 × 69 m³ |
-| Hydrogen | 68 t | 103 t |
-| Loaded mass | about 545 t | about 590 t |
-| Cruise Δv | about 13 km/s | about 19 km/s |
+| Hydrogen tanks | 14 × 105 m³ | 21 × 105 m³ |
+| Hydrogen | 104 t | 155 t |
+| Loaded mass | about 590 t | about 660 t |
+| Cruise Δv | about 19 km/s | about 27 km/s |
 
-Both: 8.7 m diameter, 28 m radiator span, 750 MW D–He3 fusion engine, 3 MW main laser with a 3 m
+Both: 10.7 m across the tank cage, 28 m radiator span, 750 MW D–He3 fusion engine, 3 MW main laser with a 3 m
 aperture, 64 cold-ejected missiles, four point-defence guns and four point-defence lasers. The mass and
 Δv figures are first-order estimates; the reasoning is in the design documents.
 
@@ -42,7 +42,8 @@ aperture, 64 cold-ejected missiles, four point-defence guns and four point-defen
 | `ships/sarissa/` | The ship: its definition (`ship.py`), the design document (`DESIGN.md`: rationale, numbers, sources) and a saved `.blend` per variant |
 | `shipkit/` | The kit the ship is built from: mesh toolkit, material library, parts library. See `shipkit/README.md` |
 | `DESIGN_LANGUAGE.md` | The rules that make a ship belong to this family, for designing others |
-| `ships/example_tender/` | A second, small ship made from the same parts, as an example to copy |
+| `ships/peltast/` | A second ship in progress, also in the viewer: the Peltast, an unarmed communications and electronic-warfare ship on the same propulsion unit, with a 22 m steerable dish |
+| `ships/example_tender/` | A small ship made from the same parts, as an example to copy |
 | `tools/` | Build, render and export scripts (headless Blender 5.3) |
 | `viz_godot/` | The viewer as a Godot 4.7 project. Its web export is the live site |
 | `viz/` | The same viewer in three.js |

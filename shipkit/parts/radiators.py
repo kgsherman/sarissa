@@ -62,6 +62,26 @@ def make_white_panel(wx=3.2, ly=1.4):
     return _mesh_of(mb)
 
 
+def make_standoff_link(wx=4.4, ly=1.55):
+    """A link of the accordion with no radiating surface: an open frame carrying the insulated coolant
+    lines out to the first hot panel. It folds like a panel and holds the hot panels off the hull."""
+    mb = MB("RadiatorStandoffLink")
+    for sx in (-1, 1):
+        mb.box((0.05, ly, 0.065), loc=(sx * (wx / 2 - 0.025), 0, 0), mat='niobium')
+        xp = sx * (wx / 2 - 0.22)                                # supply and return, under foil insulation
+        mb.cyl(0.055, ly - 0.3, loc=(xp, 0, 0), axis=Y, mat='mli_gold', segs=12)
+        for yy in (-ly / 2 + 0.15, 0.0, ly / 2 - 0.15):
+            mb.box((0.16, 0.05, 0.14), loc=(xp, yy, 0), mat='niobium')
+    for yy in (-ly / 2 + 0.03, ly / 2 - 0.03):                   # end beams on the hinge lines
+        mb.box((wx - 0.1, 0.05, 0.065), loc=(0, yy, 0), mat='niobium')
+    half = wx / 2 - 0.3
+    for sx in (-1, 1):                                           # diagonal braces keep the open frame square
+        mb.rod((sx * 0.05, -ly / 2 + 0.05, 0), (sx * half, ly / 2 - 0.05, 0), 0.022, mat='niobium', segs=6)
+    mb.box((0.2, 0.2, 0.05), loc=(0, -ly / 2 + 0.1, 0), mat='niobium')
+    _panel_fittings(mb, wx, ly, 'niobium')
+    return _mesh_of(mb)
+
+
 def make_arm(length):
     mb = MB("ScissorArm")
     mb.box((0.012, length, 0.07), mat='alu')                     # I-section web and flanges
@@ -74,13 +94,21 @@ def make_arm(length):
 
 
 def build_array(root, name, frame, n, panel_me, arm_me, wx, ly, bay_half_h, deploy,
-                skin='paint_white', door_mat='paint_grey', pitch_stow=0.11, label=None, anim=None, hot=True):
+                skin='paint_white', door_mat='paint_grey', pitch_stow=0.11, label=None, anim=None, hot=True,
+                door_swing=264.0, roof_label=True, standoff=0, standoff_me=None):
     """One accordion radiator of n panels in an armoured bay.
+
+    standoff: links without a radiating surface between the bay and the first panel (mesh standoff_me,
+    from make_standoff_link). They hold the hot panels away from whatever sits beside the bay.
 
     frame: 4x4 whose +Y points outward from the hull. wx, ly: panel size along the hull and outward.
     deploy: 0 = stowed with doors shut, 1 = fully extended. anim: list that receives (objects, pose)
-    so the ship can fold and unfold the array later. hot: a main 1,250 K array, not a white service one."""
+    so the ship can fold and unfold the array later. hot: a main 1,250 K array, not a white service one.
+    door_swing: degrees each door turns to open. 264 lays it back on the roof of a bay that stands clear
+    of the hull; a bay let into a hull needs less (222 lays the door on an octagon's diagonal face).
+    roof_label: stencil the bay's number on its roof; turn it off when the roof is inside a hull."""
     base = empty(name, parent=root, matrix=frame, size=0.3)
+    n_hot, n = n, n + standoff                             # from here on n counts every link of the stack
     D = 0.38 + pitch_stow * 1.14 * n
     bw = wx + 0.24
     mb = MB(name + "_Bay")
@@ -92,10 +120,13 @@ def build_array(root, name, frame, n, panel_me, arm_me, wx, ly, bay_half_h, depl
     for sx in (-1, 1):
         mb.box((0.05, D, 2 * bay_half_h), loc=(sx * bw / 2, D / 2, 0), mat=skin)
         mb.box((0.09, D, 0.09), loc=(sx * bw / 2, D / 2, 0), mat='alu')
+    # a bay shallower than about 0.7 m keeps its manifolds and drive housings clear of the panel plane
+    shallow = bay_half_h < 0.7
     mb.cyl(0.07, bw - 0.3, loc=(0, 0.13, -bay_half_h + 0.3), axis=X, mat='steel_satin', segs=10)
-    mb.cyl(0.055, bw - 0.3, loc=(0, 0.13, -bay_half_h + 0.5), axis=X, mat='steel_satin', segs=10)
+    mb.cyl(0.055, bw - 0.3, loc=(0, 0.13, -bay_half_h + (0.14 if shallow else 0.5)), axis=X, mat='steel_satin', segs=10)
+    dh = min(0.4, bay_half_h - 0.22)
     for sx in (-1, 1):   # deployment drive housings
-        mb.box((0.3, 0.3, 0.4), loc=(sx * (bw / 2 - 0.2), 0.22, bay_half_h - 0.3), mat='paint_dark')
+        mb.box((0.3, 0.3, dh), loc=(sx * (bw / 2 - 0.2), 0.22, bay_half_h - 0.1 - dh / 2), mat='paint_dark')
     mb.build(parent=base)
 
     # doors (hinge empties carry the motion)
@@ -123,7 +154,10 @@ def build_array(root, name, frame, n, panel_me, arm_me, wx, ly, bay_half_h, depl
     arm_len = sqrt(ly * ly + 0.3 * 0.3)
     panels, arms = [], []
     for i in range(n):
-        panels.append(_obj(panel_me, f"{name}_Panel{i}", base, Matrix.Identity(4)))
+        if i < standoff:
+            panels.append(_obj(standoff_me, f"{name}_Standoff{i}", base, Matrix.Identity(4)))
+        else:
+            panels.append(_obj(panel_me, f"{name}_Panel{i - standoff}", base, Matrix.Identity(4)))
         for sx in (-1, 1):
             xa = sx * (wx / 2 + 0.06)
             arms.append((_obj(arm_me, f"{name}_ArmA{i}{'L' if sx < 0 else 'R'}", base, Matrix.Identity(4)), i, xa, 1))
@@ -133,7 +167,7 @@ def build_array(root, name, frame, n, panel_me, arm_me, wx, ly, bay_half_h, depl
         f_door = max(0.0, min(1.0, d * 5.0))
         f_door = f_door * f_door * (3 - 2 * f_door)
         for hinge, sz in hinges:
-            hinge.rotation_euler = (sz * radians(264.0) * f_door, 0, 0)
+            hinge.rotation_euler = (sz * radians(door_swing) * f_door, 0, 0)
         f = max(0.0, min(1.0, (d - 0.12) / 0.88))
         f = f * f * (3 - 2 * f)
         theta = radians(89.0) * (1 - f) + radians(3.5) * f
@@ -150,11 +184,11 @@ def build_array(root, name, frame, n, panel_me, arm_me, wx, ly, bay_half_h, depl
     pose(deploy)
     if anim is not None:
         anim.append(([h for h, _ in hinges] + panels + [a_[0] for a_ in arms], pose))
-    bay_detail(base, name, n, wx, bay_half_h, hot)
+    bay_detail(base, name, n, wx, bay_half_h, hot, roof_label)
     return base
 
 
-def bay_detail(base, name, n, wx, h, hot):
+def bay_detail(base, name, n, wx, h, hot, roof_label=True):
     """Hardware inside and around one folding-radiator bay."""
     D = 0.38 + 0.11 * 1.14 * n
     bw = wx + 0.24
@@ -170,5 +204,6 @@ def bay_detail(base, name, n, wx, h, hot):
     for sx in (-1, 1):
         mb.box((0.07, 0.12, 0.14), loc=(sx * (bw / 2 + 0.035), D - 0.1, 0), mat='steel')
         mb.cyl(0.1, 0.24, loc=(sx * (bw / 2 - 0.55), 0.2, h - 0.16), axis=X, mat='steel_satin', segs=14)
-    mb.text(name.split('_')[1], 0.42, matrix=T((0, D / 2, h + 0.03)), mat='stencil_black')
+    if roof_label:
+        mb.text(name.split('_')[1], 0.42, matrix=T((0, D / 2, h + 0.03)), mat='stencil_black')
     mb.build(parent=base)

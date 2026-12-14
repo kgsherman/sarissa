@@ -12,13 +12,13 @@ OUT="$ROOT/viz/public/models"
 SHIPS="${*:-sarissa}"
 mkdir -p "$OUT"
 MAT="$OUT/materials.json"
+rm -f "$MAT"      # each export adds its materials to this file
 for ship in $SHIPS; do
   for blend in "$ROOT/ships/$ship/${ship}"_*.blend; do
     [ -f "$blend" ] || { echo "no saved variants of '$ship': build with tools/build.py --ship $ship --save auto"; exit 1; }
     name="$(basename "$blend" .blend)"
     "$BL" --background --factory-startup "$blend" --python "$ROOT/tools/export_glb.py" -- "$OUT/$name.glb" $MAT 2>&1 \
       | grep -E "^INFO|Error|Traceback|File \"" | grep -vE "INFO (Draco|MeshOptimizer)"
-    MAT=""        # every ship uses the same material library: write it once
   done
 done
 python "$ROOT/tools/viewer_manifest.py" "$OUT/ships.json" $SHIPS || exit 1

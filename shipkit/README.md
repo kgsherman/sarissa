@@ -23,7 +23,8 @@ Everything runs inside headless Blender 5.3, through the scripts in `tools/`.
 ## Defining a ship
 
 A ship is one file, `ships/<key>/ship.py`. `ships/example_tender/ship.py` is a short one to copy;
-`ships/sarissa/ship.py` is the full one. It must define:
+`ships/sarissa/ship.py` is the full one; `ships/peltast/ship.py` is a shorter ship made of library parts
+and two parts of its own. It must define:
 
 | Name | What |
 |---|---|
@@ -52,6 +53,12 @@ units.pd_gun(ship, "PD_aft_dorsal", ship.mounts["PD_aft_dorsal"], az=radians(150
 frame. Every `Part` also takes `scale` (a larger or smaller unit of the same family) and `tag` (a
 suffix for its object names, needed for the second copy of a part in one ship).
 
+**Scaling is geometric only.** A part at `scale=1/3` is the same drawing a third of the size: its
+stencils still state the full-size figures (the tank section is the exception: it stencils its real
+volume), its `NOTES` describe the full-size unit (subclass the part and replace `NOTES`), and things that do not shrink in reality do (bolt heads, grapple fixtures, shield
+thickness). Units put on a mount that a scaled part publishes come out at that scale; give
+`units.*` a frame of your own for a full-size one.
+
 ## The parts
 
 Lengths are along the axis. "Expects" is what the part assumes about its neighbours.
@@ -61,11 +68,14 @@ Lengths are along the axis. "Expects" is what the part assumes about its neighbo
 | `FusionEngine` | `parts/engine.py` | 19 m | `plume` | the shadow cone's apex | first in the stack |
 | `ShadowShield` | `parts/shield.py` | 2 m | | the shadow cone | an engine directly aft |
 | `PowerModule` | `parts/power.py` | 9.5 m | | `PD_aft_dorsal`, `PD_aft_ventral` | a shield aft |
-| `Spine` | `parts/spine.py` | 4.8 m × `bays` | `bays`, `panels` (per bay; 0 = none), `deploy` | `ThrusterPod_Aft1..4` | a power module aft (its coolant headers reach 5.6 m back) |
-| `TankCluster` | `parts/tanks.py` | 33.8 m with 2 banks, +15.45 m each | `banks` | `PDLaser_1..4`, `CommDish_Dorsal`, `CommDish_Ventral`, `ThrusterPod_Fwd1..4` | a spine truss aft (its adapter picks up the four corners). One per ship |
+| `Spine` | `parts/spine.py` | 4.8 m × `bays` | `bays`, `panels` (per bay; 0 = none), `deploy`, `servicer` | `ThrusterPod_Aft1..4` | a power module aft (its coolant headers reach 5.6 m back) |
+| `TankCluster` | `parts/tanks.py` | 33.8 m with 2 banks, ±15.45 m each | `banks` (1 or more) | `PDLaser_1..4`, `CommDish_Dorsal`, `CommDish_Ventral`, `ThrusterPod_Fwd1..4` | a spine truss aft (its adapter picks up the four corners). One per ship |
 | `WeaponsModule` | `parts/weapons.py` | 13 m | `deploy` | `PD_fwd_dorsal`, `PD_fwd_ventral` | leave a 0.1 m gap after a tank cluster |
 | `ForwardBus` | `parts/bus.py` | 8 m | | | an octagonal module or the tank bulkhead aft; a turret or cap forward |
 | `LaserTurret` | `parts/turret.py` | 7.4 m | `roll`, `nod` (radians) | roll and nod as viewer controls | a forward bus aft |
+
+One tank on its own (`parts/tanks.py`): `tanks.single_tank(root, clock_deg, radius, xa, xb, num, class_word)`
+places the library's 69 m³ tank anywhere, outside a cluster (the Peltast carries two on its fuselage).
 
 Units, mounted on any frame (`parts/units.py`): `units.pd_gun(ship, name, frame, az, el)`,
 `units.pd_laser(ship, name, frame, az, el)`, `units.rcs_pod(ship, name, frame)`,
@@ -73,7 +83,9 @@ Units, mounted on any frame (`parts/units.py`): `units.pd_gun(ship, name, frame,
 
 Folding radiators on their own (`parts/radiators.py`): `make_hot_panel(wx, ly)`,
 `make_white_panel(wx, ly)`, `make_arm(length)` and `build_array(root, name, frame, n, panel, arm, wx,
-ly, bay_half_h, deploy, anim=ship.anim, hot=...)`, for a radiator bay anywhere.
+ly, bay_half_h, deploy, anim=ship.anim, hot=...)`, for a radiator bay anywhere. `door_swing` and
+`roof_label` are for a bay let into a hull, where the doors cannot fold right back and the roof is
+out of sight (`ships/peltast/archive/ship_scaled_one_bank.py` does this).
 
 **What is and is not adjustable.** The spine, its radiators and the tank section take real
 dimensions. The engine, shield, power module, weapons module, bus and turret are fixed units: each

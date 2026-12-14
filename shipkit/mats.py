@@ -707,6 +707,7 @@ REG = {
                                 blotch_amt=0.4, streak=0.2, streak_col=(0.33, 0.31, 0.28), smudge=0.12, grain=0.14,
                                 grain_scale=500.0, ao=0.5, bevel=0.015, cells=0.62, cell_var=0.1),
     # copper windings and bus: bright where new, brown oxide elsewhere
+    'mesh_gold':    lambda n: L(n, (0.80, 0.60, 0.30), metal=1.0, rough=0.46, var=0.05),      # gold-plated knitted reflector mesh
     'copper':       lambda n: L(n, (0.85, 0.45, 0.28), metal=1.0, rough=0.3, var=0.08, tint=(0.55, 0.36, 0.20), tint_amt=0.6,
                                 mottle=0.08, blotch=(0.30, 0.17, 0.10), blotch_amt=0.55, smudge=0.14, grain=0.1,
                                 grain_scale=700.0, grain_stretch=16.0, aniso=0.35, tangent='radial_x', ao=0.5, bevel=0.006),

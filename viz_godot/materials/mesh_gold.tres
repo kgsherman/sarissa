@@ -1,0 +1,23 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/layered.gdshader" id="1_2gt2j"]
+
+[resource]
+resource_name = "mesh_gold"
+render_priority = 0
+shader = ExtResource("1_2gt2j")
+shader_parameter/u_base = Color(0.9063318, 0.7977378, 0.58383155, 1)
+shader_parameter/u_metal = 1.0
+shader_parameter/u_rough = 0.46
+shader_parameter/u_var = 0.05
+shader_parameter/u_tint = Color(0.9063318, 0.7977378, 0.58383155, 1)
+shader_parameter/u_tint_amt = 0.0
+shader_parameter/u_blotch = Color(0.9063318, 0.7977378, 0.58383155, 1)
+shader_parameter/u_blotch_amt = 0.0
+shader_parameter/u_blotch_stretch = null
+shader_parameter/u_mottle = null
+shader_parameter/u_smudge = null
+shader_parameter/u_rvar = null
+shader_parameter/u_grain = null
+shader_parameter/u_grain_stretch = null
+shader_parameter/u_bands = null

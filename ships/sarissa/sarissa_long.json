@@ -11,25 +11,25 @@
   ],
   [
    "Tanks",
-   "21 × 69 m³"
+   "21 × 105 m³"
   ],
   [
    "Hydrogen",
-   "103 t"
+   "155 t"
   ],
   [
    "Loaded mass",
-   "≈ 590 t"
+   "≈ 660 t"
   ],
   [
    "Cruise Δv",
-   "≈ 19 km/s"
+   "≈ 27 km/s"
   ]
  ],
  "common_specs": [
   [
    "Diameter",
-   "8.7 m"
+   "10.7 m"
   ],
   [
    "Radiator span",
@@ -61,12 +61,12 @@
   [
    0.424,
    -15.035,
-   -8.622
+   -9.591
   ],
   [
    141.809,
    15.035,
-   8.701
+   9.671
   ]
  ],
  "stations": [
@@ -274,7 +274,7 @@
   [
    "^RM_Tank_(\\d+)",
    "Reaction-mass tank RM / %s",
-   "69 m³ of liquid hydrogen at 20 K, 2.6 m across"
+   "105 m³ of liquid hydrogen at 20 K, 3.2 m across"
   ],
   [
    "^TankCage_Frames",

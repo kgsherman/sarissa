@@ -25,34 +25,37 @@ TAGLINE = "Uncrewed fusion-drive warship"
 VARIANTS = {
     "standard": {
         "label": "Standard", "banks": 2,
-        "specs": [["Length", "125.9 m"], ["Tanks", "14 × 69 m³"], ["Hydrogen", "68 t"], ["Loaded mass", "≈ 545 t"], ["Cruise Δv", "≈ 13 km/s"]],
+        "specs": [["Length", "125.9 m"], ["Tanks", "14 × 105 m³"], ["Hydrogen", "104 t"], ["Loaded mass", "≈ 590 t"], ["Cruise Δv", "≈ 19 km/s"]],
     },
     "long": {
         "label": "Long-range", "banks": 3,
-        "specs": [["Length", "141.4 m"], ["Tanks", "21 × 69 m³"], ["Hydrogen", "103 t"], ["Loaded mass", "≈ 590 t"], ["Cruise Δv", "≈ 19 km/s"]],
+        "specs": [["Length", "141.4 m"], ["Tanks", "21 × 105 m³"], ["Hydrogen", "155 t"], ["Loaded mass", "≈ 660 t"], ["Cruise Δv", "≈ 27 km/s"]],
     },
 }
 COMMON_SPECS = [
-    ["Diameter", "8.7 m"], ["Radiator span", "28 m"], ["Engine", "D–He3 fusion, 750 MW"], ["Main laser", "3 MW, 3 m aperture"],
+    ["Diameter", "10.7 m"], ["Radiator span", "28 m"], ["Engine", "D–He3 fusion, 750 MW"], ["Main laser", "3 MW, 3 m aperture"],
     ["Missiles", "64, cold-ejected"], ["Point defence", "4 guns, 4 lasers"], ["Crew", "none"],
 ]
 
 # Build options a caller may change (tools/build.py --set name=value).
-OPTIONS = {"turret_roll": 104.0, "turret_nod": 43.0}
+# tank_width is the radial scale of the tank cluster: 1.6 / 1.3 gives 3.2 m tanks in a 10.7 m cage; 1.0 is
+# the earlier slim ship (2.6 m tanks, 8.7 m cage). The specs above are for the wide cluster.
+TANK_WIDTH = 1.6 / 1.3
+OPTIONS = {"turret_roll": 104.0, "turret_nod": 43.0, "tank_width": TANK_WIDTH}
 
 PD_GUN_AIM = {  # azimuth, elevation in degrees
     "PD_fwd_dorsal": (-35, 28), "PD_fwd_ventral": (20, 15), "PD_aft_dorsal": (150, 35), "PD_aft_ventral": (-160, 10),
 }
 
 
-def build(variant="standard", deploy=1.0, plume=False, turret_roll=104.0, turret_nod=43.0):
+def build(variant="standard", deploy=1.0, plume=False, turret_roll=104.0, turret_nod=43.0, tank_width=TANK_WIDTH):
     v = VARIANTS[variant]
     ship = Ship(NAME, class_word="SARISSA", hull_number="ACS-04", root_name="Sarissa_ACS")
     ship.add(FusionEngine(plume=plume))
     ship.add(ShadowShield())
     ship.add(PowerModule())
     ship.add(Spine(bays=7, deploy=deploy))
-    ship.add(TankCluster(banks=v["banks"]))
+    ship.add(TankCluster(banks=v["banks"], width=tank_width))
     ship.add(WeaponsModule(deploy=deploy), gap=0.1)
     ship.add(ForwardBus())
     ship.add(LaserTurret(roll=radians(turret_roll), nod=radians(turret_nod)))

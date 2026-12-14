@@ -1,0 +1,428 @@
+{
+ "ship": "peltast",
+ "name": "Peltast-class ACS",
+ "tagline": "Uncrewed communications and electronic-warfare ship",
+ "variant": "standard",
+ "label": "Standard",
+ "specs": [
+  [
+   "Length",
+   "106.0 m"
+  ],
+  [
+   "Tanks",
+   "7 × 105 m³"
+  ],
+  [
+   "Hydrogen",
+   "51.8 t"
+  ],
+  [
+   "Loaded mass",
+   "≈ 400 t"
+  ],
+  [
+   "Cruise Δv",
+   "≈ 14 km/s"
+  ]
+ ],
+ "common_specs": [
+  [
+   "Main dish",
+   "22 m unfurlable mesh reflector on a two-axis gimbal, ±20°"
+  ],
+  [
+   "Jamming arrays",
+   "8 phased-array faces"
+  ],
+  [
+   "Radiator span",
+   "28 m"
+  ],
+  [
+   "Engine",
+   "D–He3 fusion, 750 MW"
+  ],
+  [
+   "Weapons",
+   "none"
+  ],
+  [
+   "Crew",
+   "none"
+  ]
+ ],
+ "length": 105.96,
+ "bounds": [
+  [
+   0.424,
+   -14.032,
+   -11.099
+  ],
+  [
+   106.387,
+   14.032,
+   11.099
+  ]
+ ],
+ "stations": [
+  [
+   "Engine",
+   0.0,
+   19.0
+  ],
+  [
+   "ShadowShield",
+   19.0,
+   21.0
+  ],
+  [
+   "PowerModule",
+   21.0,
+   30.5
+  ],
+  [
+   "Spine",
+   30.5,
+   49.7
+  ],
+  [
+   "Trunk",
+   49.7,
+   65.2
+  ],
+  [
+   "Tanks",
+   65.2,
+   83.55
+  ],
+  [
+   "SignalsModule",
+   86.55,
+   94.15
+  ],
+  [
+   "NoseDish",
+   94.15,
+   106.4
+  ]
+ ],
+ "views": [
+  {
+   "name": "Three-quarter",
+   "fit": [
+    129,
+    -96,
+    51
+   ]
+  },
+  {
+   "name": "Stern",
+   "fit": [
+    -120,
+    -84,
+    42
+   ]
+  },
+  {
+   "name": "Side",
+   "fit": [
+    0,
+    -1,
+    0.02
+   ],
+   "margin": 0.16
+  },
+  {
+   "name": "Top",
+   "fit": [
+    0,
+    -0.0005,
+    1
+   ],
+   "margin": 0.16
+  },
+  {
+   "name": "Dish",
+   "pos": [
+    129.31,
+    -34,
+    18
+   ],
+   "tgt": [
+    97.31000000000002,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Dish gimbal",
+   "pos": [
+    91.81000000000002,
+    -6.5,
+    3.6
+   ],
+   "tgt": [
+    95.91000000000001,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Signals module",
+   "pos": [
+    97.81000000000002,
+    -13.5,
+    8.5
+   ],
+   "tgt": [
+    89.81000000000002,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Tanks",
+   "pos": [
+    54.775000000000006,
+    -30,
+    15
+   ],
+   "tgt": [
+    75.775,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Radiators",
+   "pos": [
+    40,
+    -30,
+    15
+   ],
+   "tgt": [
+    58,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Truss",
+   "pos": [
+    27,
+    -24,
+    13
+   ],
+   "tgt": [
+    41,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Engine",
+   "pos": [
+    -16,
+    -22,
+    10
+   ],
+   "tgt": [
+    9,
+    0,
+    0
+   ]
+  }
+ ],
+ "notes": [
+  [
+   "^MagneticNozzle",
+   "Magnetic nozzle",
+   "Three superconducting coil hoops instead of a bell; the plasma never touches metal"
+  ],
+  [
+   "^Engine",
+   "Fusion engine",
+   "750 MW linear D–He3 field-reversed machine: vacuum vessel, solenoid cryostats, RF heating antennas"
+  ],
+  [
+   "^ShadowShield",
+   "Shadow shield",
+   "7 m disc, tungsten aft and lithium hydride forward; everything ahead of it sits in its shadow"
+  ],
+  [
+   "^PowerModule",
+   "Power and heat-sink module",
+   "Four closed-Brayton turbo-alternators and six lithium heat-sink drums"
+  ],
+  [
+   "^Spine",
+   "Spine truss",
+   "2.6 m square truss carrying the radiator bays, the coolant mains and the servicing arm"
+  ],
+  [
+   "^MainRad_[PS]\\d+_Panel",
+   "Main radiator panel",
+   "Carbon–carbon heat-pipe panel running at about 1,250 K"
+  ],
+  [
+   "^MainRad_[PS]\\d+_Arm",
+   "Radiator scissor arm",
+   "Scissor arm that folds the panel stack, as on the ISS radiators"
+  ],
+  [
+   "^MainRad_[PS]\\d+_(Door|Hinge)",
+   "Radiator bay door",
+   "Armoured door that closes over the stowed panels"
+  ],
+  [
+   "^MainRad",
+   "Main radiator bay",
+   "Housing for one folded stack of radiator panels"
+  ],
+  [
+   "^Trunk",
+   "Trunk",
+   "Octagonal fuselage carrying three radiator bays on each flank; the propellant line and coolant mains run through it"
+  ],
+  [
+   "^RM_Tank_(\\d+)",
+   "Reaction-mass tank RM / %s",
+   "105 m³ of liquid hydrogen at 20 K, 3.2 m across"
+  ],
+  [
+   "^TankCage_Frames",
+   "Tank cage ring frame",
+   "Carries the rails and tank cradles; mid frames mount the laser directors and dishes"
+  ],
+  [
+   "^TankCage_Rails",
+   "Tank cage rail",
+   "Six rails carry the thrust past the tanks, with propellant lines and cable raceways"
+  ],
+  [
+   "^TankCage_Plumbing",
+   "Tank plumbing",
+   "Feed and vent ring manifolds, cryocoolers, vent tees and the fill umbilical"
+  ],
+  [
+   "^TankCage_Adapter",
+   "Tank section adapter",
+   "Spine-to-cage struts, helium pressurant bottles and the main feed valve"
+  ],
+  [
+   "^ServiceRad_[PS]\\d+_Panel",
+   "Service radiator panel",
+   "White radiator panel on the 450 K loop that cools the transmitters"
+  ],
+  [
+   "^ServiceRad_[PS]\\d+_Arm",
+   "Radiator scissor arm",
+   "Scissor arm that folds the panel stack"
+  ],
+  [
+   "^ServiceRad_[PS]\\d+_(Door|Hinge)",
+   "Radiator bay door",
+   "Armoured door that closes over the stowed panels"
+  ],
+  [
+   "^ServiceRad",
+   "Service radiator bay",
+   "Housing for one folded stack of white radiator panels"
+  ],
+  [
+   "^SignalsModule_Arrays",
+   "Jamming array",
+   "Phased-array transmit face, 4.5 × 0.9 m; four give all-round cover"
+  ],
+  [
+   "^SignalsModule_Antennas",
+   "Antenna farm",
+   "Receiving antennas for signals intelligence: horns, spirals, blades and whips over many bands"
+  ],
+  [
+   "^SignalsModule",
+   "Signals module",
+   "Armoured hull with the receivers, transmitters, signal processors and the computer vault"
+  ],
+  [
+   "^NoseDish_Feed",
+   "Dish feed",
+   "Phased-array feed at the focus, on a mast, with its own radiator; steers the beam a few degrees electronically"
+  ],
+  [
+   "^NoseDish_Mesh",
+   "Reflector mesh",
+   "Gold-plated molybdenum knitted mesh, 22 m across, tensioned to a paraboloid by a net of cords"
+  ],
+  [
+   "^NoseDish_Mount",
+   "Dish gimbal fork",
+   "Fixed fork that carries the yaw axis: drive on the dorsal arm, resolver on the ventral"
+  ],
+  [
+   "^NoseDish_Gimbal",
+   "Dish gimbal ring",
+   "Cardan ring between the yaw and pitch axes; each axis turns 20° either way"
+  ],
+  [
+   "^NoseDish",
+   "Main dish",
+   "22 m unfurlable reflector: 24 folding truss ribs, a perimeter truss ring, stays to the hub and the feed"
+  ],
+  [
+   "^TankAdapter",
+   "Forward adapter",
+   "Strut cone carrying the signals module and dish on the six rails of the tank cage"
+  ],
+  [
+   "^Jammer",
+   "Jamming array",
+   "Two phased-array transmit faces back to back, with their amplifiers and cooling fins"
+  ],
+  [
+   "^ThrusterPod",
+   "Thruster pod",
+   "Attitude-control thrusters"
+  ],
+  [
+   "^CommDish",
+   "High-gain antenna",
+   "Steerable dish for the command link"
+  ],
+  [
+   "^Decal|^txt_",
+   "Hull marking",
+   "Stencilled lettering"
+  ]
+ ],
+ "controls": [
+  {
+   "group": "Main dish",
+   "label": "Yaw",
+   "node": "NoseDish_Yaw",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "min": -20.0,
+   "max": 20.0,
+   "rest": 0.0
+  },
+  {
+   "group": "Main dish",
+   "label": "Pitch",
+   "node": "NoseDish_Pitch",
+   "axis": [
+    0,
+    -1,
+    0
+   ],
+   "min": -20.0,
+   "max": 20.0,
+   "rest": 0.0
+  }
+ ],
+ "folds": true
+}

@@ -9,7 +9,7 @@
 HERE="$(cd "$(dirname "$0")" && (pwd -W 2>/dev/null || pwd))"
 SHIP="$1"; WHAT="${2:-all}"; VARIANT="$3"
 [ -n "$SHIP" ] || { echo "usage: sh tools/render_all.sh <ship> [set|all] [variant]"; exit 1; }
-JOBS="$(python "$HERE/stills.py" "$SHIP" "$WHAT" "$VARIANT")" || exit 1
+JOBS="$(python "$HERE/stills.py" "$SHIP" "$WHAT" "$VARIANT" | tr -d '\r')" || exit 1     # Windows Python ends lines with CR LF
 [ -n "$JOBS" ] || { echo "nothing to render for set '$WHAT'"; exit 1; }
 echo "$JOBS" | while read -r PREFIX DEPLOY SAVE CAMS OUT; do
   EXTRA=""
