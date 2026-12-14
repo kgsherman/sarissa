@@ -19,7 +19,7 @@
   ],
   [
    "Loaded mass",
-   "≈ 400 t"
+   "≈ 405 t"
   ],
   [
    "Cruise Δv",
@@ -33,7 +33,11 @@
   ],
   [
    "Jamming arrays",
-   "8 phased-array faces"
+   "2 two-sided wings, 180 m² of face, and 2 aft arrays"
+  ],
+  [
+   "Direction finding",
+   "4 booms, 43 m baselines"
   ],
   [
    "Radiator span",
@@ -56,13 +60,13 @@
  "bounds": [
   [
    0.424,
-   -14.032,
-   -11.099
+   -16.115,
+   -16.115
   ],
   [
    106.387,
-   14.032,
-   11.099
+   16.115,
+   16.115
   ]
  ],
  "stations": [
@@ -166,6 +170,32 @@
     95.91000000000001,
     0,
     0
+   ]
+  },
+  {
+   "name": "Shade",
+   "pos": [
+    52.55000000000001,
+    -30,
+    17
+   ],
+   "tgt": [
+    84.55000000000001,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Array wings",
+   "pos": [
+    80.55000000000001,
+    -21,
+    10
+   ],
+   "tgt": [
+    90.05000000000001,
+    0,
+    2.0
    ]
   },
   {
@@ -331,9 +361,14 @@
    "Housing for one folded stack of white radiator panels"
   ],
   [
-   "^SignalsModule_Arrays",
-   "Jamming array",
-   "Phased-array transmit face, 4.5 × 0.9 m; four give all-round cover"
+   "^DFBoom",
+   "Direction-finding boom",
+   "Deployable lattice mast, 18.5 m, with a receiver cluster at its tip; four give two crossed 43 m baselines"
+  ],
+  [
+   "^ArrayWing",
+   "Jamming array wing",
+   "Two-sided phased array in three folding panels, 7.5 × 6 m; it transmits to port and to starboard"
   ],
   [
    "^SignalsModule_Antennas",
@@ -369,6 +404,16 @@
    "^NoseDish",
    "Main dish",
    "22 m unfurlable reflector: 24 folding truss ribs, a perimeter truss ring, stays to the hub and the feed"
+  ],
+  [
+   "^Shade_Layer",
+   "Shade membrane",
+   "One of five aluminised polyimide films; each runs colder than the one behind it"
+  ],
+  [
+   "^Shade_Structure",
+   "Shade spreader",
+   "Telescoping boom and spreader bar that tension the membranes and hold them apart"
   ],
   [
    "^TankAdapter",

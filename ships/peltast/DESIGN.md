@@ -3,7 +3,8 @@
 An uncrewed, unarmed ship that listens, relays and jams for a Sarissa squadron, built on the
 Sarissa's propulsion unit. It is the first ship built from `shipkit` after the Sarissa.
 **Everything aft of the nose is the Sarissa's hardware at full size**; what is new is the fuselage
-forward of the truss, the signals module and the 22 m dish.
+forward of the truss, the signals module, the 22 m dish, and the three things that mark it out from
+a warship: a layered shade, four direction-finding booms and two jamming array wings.
 
 This note covers the design pass, the first geometry pass and the detail pass on the dish. Section 7 records the earlier
 layouts. `DESIGN_LANGUAGE.md` at the repository root gives the rules; `ships/sarissa/DESIGN.md`
@@ -14,9 +15,10 @@ has the sources for the shared hardware.
 - **Relay.** Keep a high-rate link between a squadron and a distant base through one large,
   narrow beam, and cross-links to the ships around it through two small dishes and laser
   terminals.
-- **Listen.** Collect signals over many bands with the big dish and a farm of small antennas.
-- **Jam.** Put high-power noise or deception on a chosen bearing with eight phased-array faces
-  that between them cover the whole sphere, or through the big dish in a pencil beam.
+- **Listen.** Collect signals over many bands with the big dish and a farm of small antennas, and
+  find where they come from with four receivers on booms, 43 m apart.
+- **Jam.** Put high-power noise or deception on a chosen bearing with two large two-sided array
+  wings that cover both sides of the ship, two small arrays aft, or the big dish in a pencil beam.
 
 It carries no weapons. It stays behind the ships it serves and depends on them for defence.
 
@@ -27,8 +29,10 @@ It carries no weapons. It stays behind the ships it serves and depends on them f
 | Dish pointing | X-Y (cross-axis) antenna mounts, used on ground stations because they have no blind spot overhead; two-axis antenna pointing mechanisms with harmonic drives on communication satellites | Fork, cardan ring and hub on the nose: yaw and pitch, 20° either way |
 | Main dish | Northrop Grumman AstroMesh perimeter-truss reflectors (6 m on SMAP, 9 m on Inmarsat-4, 22 m on SkyTerra-1); Harris radial-rib unfurlable reflectors (TDRS, 4.9 m; larger classified ones) | 22 m gold-plated knitted mesh on 24 folding truss ribs inside a perimeter truss ring, stayed to the hub and the feed as on NASA Langley's 15 m hoop-column antenna |
 | Feed | Multi-beam phased-array feeds on mobile-communication satellites | Octagonal array at the prime focus on a mast, steering the beam a few degrees electronically |
-| Jamming arrays | Active electronically scanned arrays; shipboard SLQ-32 / SEWIP transmit faces | Flat tiled faces on the hull's diagonals and on the power module's pylons |
-| Antenna farm | Signals-intelligence aircraft and ships: horns, cavity-backed spirals, blades, whips | The same, dorsal and ventral on the signals module |
+| Jamming arrays | Active electronically scanned arrays; shipboard SLQ-32 / SEWIP transmit faces; the folding planar radar antennas of Sentinel-1 (12.3 × 0.8 m) and RADARSAT-2 (15 × 1.4 m) | Two wings of three folding panels, tiled on both faces, dorsal and ventral; small faces on the power module's pylons |
+| Direction finding | Interferometer baselines on deployable masts: the 60 m ADAM mast of the Shuttle Radar Topography Mission, the 10 m mast of NuSTAR | Four 18.5 m lattice masts from canisters, a receiver cluster on each tip, a laser measuring where each tip is |
+| Shade | The James Webb Space Telescope sunshield: five layers of aluminised Kapton E, 21 × 14 m, about 380 K on the hot side and 40 K on the cold | Five membranes on eight telescoping spreaders, 25.6 × 13.6 m, on the tank cage's forward frame |
+| Antenna farm | Signals-intelligence aircraft and ships: horns, cavity-backed spirals, blades, whips | The same, on two diagonal faces of the signals module |
 | Transmitter cooling | ISS heat-rejection radiators, as on the Sarissa's service loop | Two white folding arrays on a 450 K loop |
 
 ## 3. General arrangement
@@ -45,7 +49,8 @@ radiators:
 | 49.7 – 65.2 | **Trunk**: octagonal fuselage, three more radiator bays each side, thrust fittings at its forward end | new part |
 | 65.2 – 83.6 | Reaction mass: one bank of seven 3.2 m tanks in the Sarissa's cage | `TankCluster(banks=1, width=1.6/1.3, bulkhead=False)` |
 | 83.6 – 86.6 | Forward adapter: strut cone from the six cage rails to the signals module | new, in the ship file |
-| 86.6 – 94.2 | **Signals module**: jamming arrays, service radiators, antenna farm, cross-link dishes, computers | new part |
+| 83.6 – 85.2 | **Shade**: five membranes round the cage's forward frame, 25.6 m across the radiator plane and 13.6 m the other way | new, in the ship file |
+| 86.6 – 94.2 | **Signals module**: array wings dorsal and ventral, four direction-finding booms, service radiators, antenna farm, cross-link dishes, computers | new part |
 | 94.2 – 106.4 | **Nose dish**: gimbal, 22 m reflector, feed mast | new part |
 
 ## 4. First-order numbers
@@ -80,12 +85,12 @@ liquid hydrogen, in the Sarissa's cage, forward of every radiator.
 **Mass and performance (rough).** No mass breakdown of the Sarissa exists; its dry mass is about
 475 t. This ship keeps the propulsion unit, the radiators and one of the tank banks and drops
 the weapons module with its water sink and missiles, the forward bus, the laser
-and its turret and the guns; the trunk stands in for three spine bays. Dry mass is put at **about 348 t**: 330 t without tanks, plus seven tanks at about 1.7 t and about 6 t of cage, frames and adapters.
+and its turret and the guns; the trunk stands in for three spine bays. Dry mass is put at **about 353 t**: 330 t without tanks, seven tanks at about 1.7 t, about 6 t of cage, frames and adapters, and about 5 t for the array wings, booms and shade (most of it the wings, at about 40 kg per square metre of panel).
 
-- Loaded: about 400 t.
-- Δv, cruise: 98 km/s × ln(400 / 348) ≈ **13.7 km/s** (Sarissa: 19). It can keep up with a
+- Loaded: about 405 t.
+- Δv, cruise: 98 km/s × ln(405 / 353) ≈ **13.5 km/s** (Sarissa: 19). It can keep up with a
   squadron of standard ships over most of a cruise.
-- Acceleration, cruise: 9 kN / 400 t ≈ 2.3 milli-g (Sarissa: 1.5).
+- Acceleration, cruise: 9 kN / 405 t ≈ 2.3 milli-g (Sarissa: 1.5).
 
 **Main dish.** 22 m aperture, focal length 8.8 m (f/D 0.4), surface 3.4 m deep.
 - At 8.4 GHz (3.6 cm) with 55% efficiency: gain about 63 dBi, beam about 0.11° wide. That beam is
@@ -132,6 +137,55 @@ efficiency, leaves 225 kW of heat. Two white six-panel arrays on the signals mod
 
 ## 5. New parts
 
+**Shade.** The receivers work best cold and quiet, and the main radiators are neither.
+- *Noise.* A dish feed spills a few percent of its pattern past the rim. Without a shade that
+  spill looks back at 477 m² of panel at 1,250 K, where it should see a 3 K sky. Two percent of
+  1,250 K is 25 K, about as much as a good receiver's whole noise budget.
+- *Heat.* The panels face up and down, and the antennas sit ahead of them, so the view is oblique.
+  My estimate is about 2 kW/m² of heat radiation at the shade's station, a little more than
+  sunlight at Earth.
+- *Why layers.* Each film is aluminised and radiates little. The gaps open toward the edge, so
+  what does get through one layer is reflected out sideways between that layer and the next.
+  JWST's five layers cut 200 kW to a fraction of a watt.
+- *Shape.* It has to cover every line from a radiator panel to the dish rim. The radiators are
+  28 m wide and flat, so the shade is wide across their plane (25.6 m) and narrow the other way
+  (13.6 m). Eight spreaders; the edges sag inward between them as a tensioned film does.
+- *Where.* On the forward frame of the tank cage, which fills the middle. The aft layer is bare
+  polyimide (amber); the rest show their aluminised faces.
+- The forward thruster pods went back to the trunk: on the cage's forward frame they would fire
+  into the membranes.
+- Not modelled: stowing. It would fold onto two pallets beside the cage, as JWST's does.
+
+**Direction-finding booms.** Bearing on an emitter comes from the phase difference between two
+receivers, and the fringe spacing is wavelength over baseline.
+- At 1 GHz (0.3 m) across 43 m a fringe is 0.4°. Measuring phase to a fiftieth of a cycle gives
+  about 0.008°, or 14 km at 100,000 km. The dish cannot do this: it sees one narrow beam at a time.
+- Four booms on the diagonal faces give two crossed baselines, so bearings come in both axes.
+- **Length is set by the shadow cone**: 18.5 m masts put the whip tips 22.6 m from the axis where
+  the cone allows 23.0 m. SRTM flew a 60 m mast, so structure is not the limit.
+- Each mast stows in a canister on the hull. A laser head beside the canister ranges on a
+  retro-reflector under the tip, because a baseline is only useful if its length is known and
+  a lattice mast bends when the ship thrusts.
+- Tip: four spiral antennas looking fore, aft and across, a horn, a whip, the receiver electronics
+  under a blanket and their small radiator.
+
+**Jamming array wings.** Jamming power on a target grows with array area, and the old faces were
+4.5 × 0.9 m.
+- Two wings, dorsal and ventral, each 7.5 × 6 m in three folding panels, tiled on both faces:
+  180 m² of radiating face against 16 m² before.
+- They stand in the plane through the ship's axis, so their faces look to port and to starboard
+  and each steers about 60° off its normal. Ahead is the dish's sector; astern is covered by the
+  two pylon arrays on the power module.
+- Looking sideways they see the service radiators edge-on, and they are behind the shade.
+- Length is set by what is either side of them: the shade aft, and the back of the dish at full
+  pitch forward. A collision test at eight slewed poses puts nothing closer than 0.65 m to the dish.
+- Power is set by cooling, not area: the service radiators reject about 225 kW, so average
+  radiated power is about 200 kW at 50% amplifier efficiency. Coolant manifolds run along each
+  wing's root beam.
+- The antenna farm moved from the dorsal and ventral faces to two diagonal faces to make room;
+  the cross-link dishes moved to the other two.
+
+
 **Trunk.** Octagonal fuselage, 2.6 m across the flats (the width of the truss),
 15.5 m long. Aft adapter from the truss's four corners; three library radiator bays on each
 flank; armour on the other six faces; grapple fixtures and valve panels on the diagonal faces;
@@ -145,10 +199,10 @@ power bus beside it.
 amplifier housing. Mounts on any frame.
 
 **Signals module.** Octagonal, 6.4 m, then a 1.2 m taper to the dish hub.
-- Diagonal faces: four tiled jamming arrays, 4.5 × 0.9 m, on stand-offs with coolant lines.
+- Diagonal faces: a direction-finding boom canister on each; the antenna farm on two, a cross-link dish on each of the other two.
+- Dorsal and ventral faces: the pylons of the array wings, and the computer vault hatches.
 - Flanks: a service radiator bay each.
-- Dorsal and ventral: a cross-link dish (the library's), horns, spirals under radomes, blades
-  and whips, a laser-communication terminal, the computer vault hatch, a grapple fixture.
+- The farm: horns, spirals under radomes, blades and whips, a laser-communication terminal.
 - Taper: infrared search blisters, star trackers, communication patches.
 
 **Nose dish.** Three assemblies, fixed to moving:
@@ -170,7 +224,7 @@ controls, like the Sarissa's laser turret, and as build options (`--set dish_yaw
 
 ## 6. As built (first geometry pass)
 
-`ships/peltast/ship.py`: 105.96 m overall, all eighteen declared points inside the shadow cone,
+`ships/peltast/ship.py`: 105.96 m overall, 45 m across the boom tips, all 25 declared points inside the shadow cone,
 including the dish rim with both gimbal axes at their stops.
 
 | Part | From |
@@ -199,7 +253,8 @@ Kept in `archive/`, with their stills under `renders/`:
 - Detail pass on the other new parts (trunk, signals module, jamming arrays) to the Sarissa's density.
 - The gimbal's travel was checked by eye in renders at the stops, not by a collision test.
 - The mesh is drawn opaque; real knitted mesh is see-through.
-- A stowed dish and an unfurling animation.
+- A stowed dish and an unfurling animation; the shade, booms and wings do not fold either, so the stowed pose still shows them deployed.
+- The shade's size was set by sight lines to the dish rim at rest; the boom tips and the slewed rim are partly outside its cover.
 - A mass breakdown; the Δv figure rests on one rough number.
 - The forward adapter and the trunk's outriggers are first-pass geometry; the empty hardpoints on the tank cage's aft frame want a use or removal.
 - The class name still means "skirmisher", which no longer fits the role.

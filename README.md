@@ -3,7 +3,7 @@
 A realistic near-future uncrewed warship, modelled procedurally in Blender and shown in an interactive
 viewer.
 
-**[Open the viewer](https://kgsherman.github.io/sarissa/)** (needs WebGL 2; about 75 MB to load)
+**[Open the viewer](https://kgsherman.github.io/sarissa/)** (needs WebGL 2; about 78 MB to load)
 
 ![The Sarissa-class in cruise configuration, radiators deployed](images/cruise_front.jpg)
 

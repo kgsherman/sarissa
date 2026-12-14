@@ -84,7 +84,7 @@ const plume = new THREE.Group();
         // edge; the column thins as the jet widens. Front and back faces each add half.
         float f = abs(dot(normalize(vN), normalize(vV)));
         float core = exp(-4.0 * (1.0 - f * f));
-        float thin = pow(0.7 / vR, 1.1);
+        float thin = pow(0.7 / max(vR, 0.05), 1.1);      // capped: on the axis this would run to thousands
         float fade = smoothstep(-42.0, -15.0, vX);
         float a = core * thin * fade;
         vec3 col = mix(vec3(0.30, 0.16, 0.95), vec3(1.0, 0.62, 0.95), clamp(a * 1.5, 0.0, 1.0)) * a * 1.5;
@@ -496,3 +496,4 @@ if (import.meta.env.DEV) {
     return `${name}: ${canvas.width}x${canvas.height}`;
   };
 }
+

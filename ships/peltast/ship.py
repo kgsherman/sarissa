@@ -10,7 +10,7 @@ archive/ has the earlier layouts.
     sh tools/run.sh build.py --ship peltast --earth 1 --plume 1 --cams hero_front
     sh tools/run.sh build.py --ship peltast --earth 1 --cams dish_back --set dish_yaw=16,dish_pitch=-12
 """
-from math import pi, sin, cos, tan, atan, radians, sqrt
+from math import pi, sin, cos, tan, atan, atan2, radians, sqrt
 from mathutils import Vector, Matrix
 
 from shipkit.geo import MB, T, S, RX, RY, RZ, polar, radial_frame, text_decal, empty, tagged, X, Y, Z
@@ -32,10 +32,10 @@ VARIANTS = {
     "standard": {
         "label": "Standard",
         "specs": [["Length", "106.0 m"], ["Tanks", "7 × 105 m³"], ["Hydrogen", "51.8 t"],
-                  ["Loaded mass", "≈ 400 t"], ["Cruise Δv", "≈ 14 km/s"]],
+                  ["Loaded mass", "≈ 405 t"], ["Cruise Δv", "≈ 14 km/s"]],
     },
 }
-COMMON_SPECS = [["Main dish", "22 m unfurlable mesh reflector on a two-axis gimbal, ±20°"], ["Jamming arrays", "8 phased-array faces"],
+COMMON_SPECS = [["Main dish", "22 m unfurlable mesh reflector on a two-axis gimbal, ±20°"], ["Jamming arrays", "2 two-sided wings, 180 m² of face, and 2 aft arrays"], ["Direction finding", "4 booms, 43 m baselines"],
                 ["Radiator span", "28 m"], ["Engine", "D–He3 fusion, 750 MW"], ["Weapons", "none"], ["Crew", "none"]]
 
 OPTIONS = {"dish_yaw": 0.0, "dish_pitch": 0.0}      # degrees; --set dish_yaw=15,dish_pitch=-10
@@ -166,7 +166,7 @@ class Trunk(Part):
         db = MB("Trunk_Detail")
         for i, k in enumerate((1, 3, 5, 7)):
             ph = radians(45 * k)
-            ship.mounts[f"ThrusterPod_Fwd{i + 1}"] = self.frame(oct_frame(k, L - 0.8, A + 0.04))
+            ship.mounts[f"ThrusterPod_Fwd{i + 1}"] = self.frame(oct_frame(k, L - 2.6, A + 0.04))
             db.grapple(oct_frame(k, frames[1] + 1.2, A + 0.045))
             db.hatch(0.9, 0.6, matrix=oct_frame(k, frames[0] + 2.6, A + 0.04), mat='paint_white', pitch=0.15, hinge=False)
             db.text("COOLANT ISOLATION" if k in (1, 7) else "FEED VALVES   LH2", 0.06,
@@ -209,6 +209,91 @@ def forward_adapter(ship, tanks, x1):
     ship.extra_notes.append([r"^TankAdapter", "Forward adapter", "Strut cone carrying the signals module and dish on the six rails of the tank cage"])
 
 
+# ---- layered shade between the radiators and the antennas -------------------------------------------------------
+SHADE_TIPS = [(12.8, 0.0), (7.5, 5.6), (0.0, 6.8), (-7.5, 5.6), (-12.8, 0.0), (-7.5, -5.6), (0.0, -6.8), (7.5, -5.6)]
+SHADE_LAYERS = 5
+SHADE_RIN = 5.46              # the membranes start just outside the tank cage's forward frame
+
+
+def _shade_edge(phi, shrink=1.0):
+    """Radius of the membrane's edge at clock angle phi: straight between spreader tips, pulled in a
+    little between them as a tensioned film is."""
+    angs = [atan2(z, y) % (2 * pi) for y, z in SHADE_TIPS]
+    phi %= 2 * pi
+    n = len(angs)
+    for i in range(n):
+        a0, a1 = angs[i], angs[(i + 1) % n]
+        span = (a1 - a0) % (2 * pi)
+        d = (phi - a0) % (2 * pi)
+        if d <= span + 1e-9:
+            t = d / span
+            p0, p1 = Vector(SHADE_TIPS[i]), Vector(SHADE_TIPS[(i + 1) % n])
+            # the point of the straight edge at this clock angle, then the sag
+            u = Vector((cos(phi), sin(phi)))
+            e = p1 - p0
+            den = u.x * e.y - u.y * e.x
+            r = (p0.x * e.y - p0.y * e.x) / den
+            return shrink * r * (1.0 - 0.06 * sin(pi * t))
+    return shrink * 6.0
+
+
+def _shade_x(k, u):
+    """Station of layer k (0 = aft, facing the radiators) at radial fraction u, measured from the cage's
+    forward face: the layers fan apart toward the edge so heat between them escapes sideways."""
+    return 0.26 + k * (0.09 + 0.24 * u)
+
+
+def shade(ship, tanks):
+    """Five-layer membrane shade on the tank cage's forward frame, wider across the radiator plane than
+    above and below it, on eight folding spreader booms."""
+    x0 = tanks.x + tanks.length
+    nphi, nr = 96, 6
+    for k in range(SHADE_LAYERS):
+        mb = MB(f"Shade_Layer{k + 1}")
+        shrink = 1.0 - 0.03 * k
+        ring = []
+        for i in range(nphi):
+            ph = 2 * pi * i / nphi
+            ro = _shade_edge(ph, shrink)
+            ring.append([polar(SHADE_RIN + (ro - SHADE_RIN) * j / nr, ph, x0 + _shade_x(k, j / nr)) for j in range(nr + 1)])
+        dx = Vector((0.004, 0, 0))
+        for i in range(nphi):
+            a, b = ring[i], ring[(i + 1) % nphi]
+            for j in range(nr):
+                # two skins: real-time viewers draw one side of a surface only. Aft faces the radiators.
+                mb.quad(a[j], b[j], b[j + 1], a[j + 1], mat='kapton' if k == 0 else 'mli_silver')
+                mb.quad(a[j + 1] + dx, b[j + 1] + dx, b[j] + dx, a[j] + dx, mat='mli_silver')
+        mb.build(parent=ship.root, recalc=False)
+
+    mb = MB("Shade_Structure")
+    mb.ring(x0, x0 + 0.22, SHADE_RIN - 0.1, SHADE_RIN + 0.06, mat='alu', segs=96, chamfer=0.015)
+    mb.bolt_circle(SHADE_RIN - 0.02, 72, x0 + 0.22, r=0.014, h=0.016)
+    x_far = x0 + _shade_x(SHADE_LAYERS - 1, 1.0) + 0.18
+    for (y, z) in SHADE_TIPS:
+        ph = atan2(z, y)
+        rt = sqrt(y * y + z * z)
+        mb.push(radial_frame(ph, x0 + 0.12, 0.0))             # +z outward along the spreader
+        mb.box((0.3, 0.34, 0.3), loc=(0, 0, SHADE_RIN + 0.02), mat='titanium')           # root hinge
+        mb.cyl(0.07, 0.4, loc=(0, 0, SHADE_RIN + 0.02), axis=Y, mat='steel', segs=12)
+        seg = (rt + 0.3 - SHADE_RIN) / 3                      # telescoping tube in three stages
+        for q, rr in enumerate((0.085, 0.07, 0.056)):
+            za = SHADE_RIN + 0.1 + q * seg
+            mb.cyl(rr, seg, loc=(0, 0, za + seg / 2), axis=Z, mat='carbon', segs=14)
+            mb.cyl(rr + 0.018, 0.1, loc=(0, 0, za + 0.05), axis=Z, mat='alu', segs=14)
+        zt = rt + 0.3
+        mb.box((0.16, 0.16, 0.16), loc=(0, 0, zt), mat='titanium')
+        mb.rod((-0.06, 0, zt), (x_far - x0 - 0.12, 0, zt), 0.03, mat='carbon', segs=10)   # spreader bar: holds the layers apart
+        mb.pop()
+        for k in range(SHADE_LAYERS):                         # a tension line from the bar to each layer's corner
+            tip = polar(_shade_edge(ph, 1.0 - 0.03 * k), ph, x0 + _shade_x(k, 1.0))
+            mb.rod(tip, polar(zt, ph, x0 + _shade_x(k, 1.0)), 0.008, mat='steel', segs=5)
+            mb.sphere(0.03, loc=tip, mat='steel', segs=8, rings=5)
+    mb.build(parent=ship.root)
+    ship.extra_notes.append([r"^Shade_Layer", "Shade membrane", "One of five aluminised polyimide films; each runs colder than the one behind it"])
+    ship.extra_notes.append([r"^Shade_Structure", "Shade spreader", "Telescoping boom and spreader bar that tension the membranes and hold them apart"])
+    ship.must_shadow("shade tip", x0, max(sqrt(y * y + z * z) for y, z in SHADE_TIPS) + 0.4)
+
+
 # ---- jamming array on a pylon --------------------------------------------------------------------------------
 def jammer(ship, name, frame):
     """Two phased-array transmit faces back to back on an A-frame, with their amplifiers between them.
@@ -246,6 +331,13 @@ A1 = 0.95                     # half distance across flats at the dish hub
 BETA = atan((A - A1) / (XT - XM))
 X_SRAD = 3.3                  # centre of the service radiator bays
 N_SRAD = 6
+BOOM_X = 1.5                  # station of the direction-finding booms on the diagonal faces
+CAN_H = 1.3                   # height of a boom's canister
+BOOM_LEN = 18.5               # the mast: as long as the shadow cone allows at this station
+BOOM_BAYS = 24
+WING_X0, WING_L = -0.3, 7.5   # a jamming array wing: where it starts, and its length along the hull
+WING_Z0 = 1.0                 # height of its lower edge above the hull face
+WING_PANEL, WING_PANELS = 2.0, 3
 
 
 def taper_frame(k, s, lift=0.04):
@@ -267,7 +359,8 @@ class SignalsModule(Part):
         [r"^ServiceRad_[PS]\d+_Arm", "Radiator scissor arm", "Scissor arm that folds the panel stack"],
         [r"^ServiceRad_[PS]\d+_(Door|Hinge)", "Radiator bay door", "Armoured door that closes over the stowed panels"],
         [r"^ServiceRad", "Service radiator bay", "Housing for one folded stack of white radiator panels"],
-        [r"^SignalsModule_Arrays", "Jamming array", "Phased-array transmit face, 4.5 × 0.9 m; four give all-round cover"],
+        [r"^DFBoom", "Direction-finding boom", "Deployable lattice mast, 18.5 m, with a receiver cluster at its tip; four give two crossed 43 m baselines"],
+        [r"^ArrayWing", "Jamming array wing", "Two-sided phased array in three folding panels, 7.5 × 6 m; it transmits to port and to starboard"],
         [r"^SignalsModule_Antennas", "Antenna farm", "Receiving antennas for signals intelligence: horns, spirals, blades and whips over many bands"],
         [r"^SignalsModule", "Signals module", "Armoured hull with the receivers, transmitters, signal processors and the computer vault"],
     ]
@@ -307,23 +400,8 @@ class SignalsModule(Part):
             mb.grapple(oct_frame(k, 4.45, A + 0.045))
         mb.build(parent=mount)
 
-        # ---- jamming arrays on the four diagonal faces
-        ab = MB("SignalsModule_Arrays")
-        for k in (1, 3, 5, 7):
-            ph = radians(45 * k)
-            ab.push(oct_frame(k, 2.9, A + 0.04))
-            for sx in (-1.8, -0.6, 0.6, 1.8):
-                ab.box((0.12, 0.7, 0.14), loc=(sx, 0, 0.07), mat='alu')
-            ab.box((4.7, 1.0, 0.12), loc=(0, 0, 0.2), mat='paint_grey')
-            for i in range(15):
-                for j in range(3):
-                    ab.box((0.27, 0.27, 0.016), loc=((i - 7) * 0.3, (j - 1) * 0.3, 0.268), mat='radar_face')
-            ab.bolts_rect(4.62, 0.94, 16, 4, z=0.26, r=0.012, h=0.012)
-            for sx in (-1, 1):                             # array coolant, to the service loop
-                ab.tube([(sx * 2.2, 0.0, 0.14), (sx * 2.55, 0.0, 0.14), (sx * 2.55, 0.0, 0.0)], 0.035, mat='steel', segs=8, fillet=0.08)
-            ab.pop()
-            ab.text("DANGER   HIGH POWER RF", 0.07, matrix=_upright(oct_frame(k, 5.75, A + 0.045), ph), mat='stencil_red')
-        ab.build(parent=mount)
+        self._df_booms(ship, mount)
+        self._array_wings(ship, mount)
 
         # ---- service radiators on the flanks: the transmitters' waste heat, on the 450 K loop
         panel = radiators.make_white_panel()
@@ -336,9 +414,9 @@ class SignalsModule(Part):
                                   label=f"SERVICE RADIATOR {tag}   450 K LOOP")
             ship.must_shadow(f"service radiator {tag} tip", self.station(X_SRAD - 1.6), A + 0.25 + N_SRAD * 1.41)
 
-        # ---- antenna farm, dorsal and ventral
+        # ---- antenna farm, on two of the diagonal faces (the dorsal and ventral faces carry the array wings)
         fb = MB("SignalsModule_Antennas")
-        for k in (2, 6):
+        for k in (1, 5):
             fb.push(oct_frame(k, 0.0, A + 0.04))
             for i, xh in enumerate((2.6, 3.3)):            # horn antennas, two bands
                 r2 = 0.26 - 0.07 * i
@@ -358,7 +436,8 @@ class SignalsModule(Part):
             fb.sphere(0.16, loc=(6.0, 0, 0.42), mat='paint_white', segs=20, rings=10)
             fb.cyl(0.09, 0.02, loc=(6.15, 0, 0.42), axis=X, mat='glass_coated', segs=16)
             fb.pop()
-            ship.mounts["CommDish_Dorsal" if k == 2 else "CommDish_Ventral"] = self.frame(oct_frame(k, 1.2, A + 0.04))
+        ship.mounts["CommDish_Dorsal"] = self.frame(oct_frame(3, 4.6, A + 0.04))
+        ship.mounts["CommDish_Ventral"] = self.frame(oct_frame(7, 4.6, A + 0.04))
         for k in (0, 4):                                   # infrared search-and-track blisters
             fb.push(taper_frame(k, 0.5))
             fb.cyl(0.27, 0.1, loc=(0, 0, 0.05), axis=Z, mat='paint_grey', segs=28)
@@ -382,7 +461,91 @@ class SignalsModule(Part):
         fb.build(parent=mount)
         for k in (1, 3, 5, 7):                             # hull number on the diagonal faces
             ph = radians(45 * k)
-            text_decal(ship.hull_number, 0.26, mount, _upright(oct_frame(k, 0.85, A + 0.045), ph), mat='stencil_black')
+            text_decal(ship.hull_number, 0.26, mount, _upright(oct_frame(k, 5.6, A + 0.045), ph), mat='stencil_black')
+
+
+    # -- direction-finding booms: a receiver cluster on the end of a lattice mast, on each diagonal face
+    def _df_booms(self, ship, mount):
+        zt = CAN_H + BOOM_LEN
+        for n, k in enumerate((1, 3, 5, 7)):
+            mb = MB(f"DFBoom_{n + 1}")
+            mb.push(oct_frame(k, BOOM_X, A + 0.04))
+            # canister the mast stows in, with its deployment drive
+            mb.cyl(0.62, 0.08, loc=(0, 0, 0.04), axis=Z, mat='alu', segs=32)
+            _bolts_z(mb, 0.56, 16, 0.08)
+            mb.cyl(0.5, CAN_H - 0.08, loc=(0, 0, 0.08 + (CAN_H - 0.08) / 2), axis=Z, mat='paint_white', segs=32)
+            for zz in (0.36, 0.82, CAN_H - 0.03):
+                mb.cyl(0.525, 0.05, loc=(0, 0, zz), axis=Z, mat='alu', segs=32)
+            mb.box((0.26, 0.3, 0.5), loc=(0.6, 0, 0.42), mat='paint_grey')
+            mb.cyl(0.11, 0.26, loc=(0.6, 0, 0.8), axis=Z, mat='steel_satin', segs=14)
+            mb.tube([(0.6, 0.2, 0.3), (0.6, 0.45, 0.2), (0.6, 0.45, 0.0)], 0.022, mat='rubber', segs=6, fillet=0.08)
+            # laser head that measures where the tip is: the mast bends, and the baseline has to be known
+            mb.box((0.2, 0.26, 0.24), loc=(-0.62, 0, 0.3), mat='paint_dark')
+            mb.cyl(0.05, 0.02, loc=(-0.62, 0, 0.43), axis=Z, mat='glass_coated', segs=12)
+            # the mast
+            mb.push(TO_Z)
+            mb.truss_square(CAN_H, zt, 0.3, BOOM_BAYS, r_long=0.026, r_batten=0.016, r_diag=0.011)
+            mb.rod((CAN_H, 0.34, 0.3), (zt, 0.34, 0.3), 0.012, mat='rubber', segs=6)
+            mb.pop()
+            # tip: receivers, their electronics, a retro-reflector for the laser
+            mb.box((0.9, 0.9, 0.06), loc=(0, 0, zt + 0.03), mat='alu')
+            mb.box((0.36, 0.16, 0.04), loc=(-0.56, 0, zt + 0.02), mat='alu')
+            mb.cyl(0.07, 0.04, loc=(-0.62, 0, zt - 0.02), axis=Z, mat='mirror', segs=16)
+            mb.box((0.66, 0.66, 0.34), loc=(0, 0, zt + 0.23), mat='mli_fine')
+            for ax, off in ((X, (0.35, 0, 0)), (-X, (-0.35, 0, 0)), (Y, (0, 0.35, 0)), (-Y, (0, -0.35, 0))):
+                mb.cyl(0.15, 0.05, loc=Vector(off) + Vector((0, 0, zt + 0.23)), axis=ax, mat='paint_white', segs=20)     # spiral antennas
+            mb.cyl(0.05, 0.32, loc=(0.16, 0.16, zt + 0.56), axis=Z, mat='alu', segs=16, r2=0.15)                         # horn
+            mb.cyl(0.03, 0.08, loc=(-0.2, -0.2, zt + 0.44), axis=Z, mat='paint_dark', segs=10)
+            mb.cyl(0.01, 1.0, loc=(-0.2, -0.2, zt + 0.94), axis=Z, mat='steel', segs=6)                                 # whip
+            mb.box((0.5, 0.02, 0.3), loc=(0.0, -0.47, zt + 0.25), mat='rad_white')                                      # the electronics' radiator
+            mb.pop()
+            mb.build(parent=mount)
+            ship.must_shadow(f"DF boom {n + 1} tip", self.station(BOOM_X - 0.5), A + 0.04 + zt + 1.45)
+
+    # -- jamming array wings, dorsal and ventral: flat two-sided arrays that look to port and to starboard
+    def _array_wings(self, ship, mount):
+        xc = WING_X0 + WING_L / 2
+        nx = int(round(WING_L / 0.5))
+        for k, tag in ((2, "D"), (6, "V")):
+            mb = MB(f"ArrayWing_{tag}")
+            mb.push(oct_frame(k, 0.0, A + 0.04))
+            zb = WING_Z0 - 0.17
+            for xp in (1.0, 3.6):                              # two pylons to the hull
+                mb.box((0.56, 0.76, 0.06), loc=(xp, 0, 0.03), mat='alu')
+                mb.bolts_rect(0.46, 0.66, 3, 4, z=0.06, matrix=T((xp, 0, 0)))
+                for sy in (-1, 1):
+                    for sx in (-1, 1):
+                        mb.strut((xp + sx * 0.2, sy * 0.3, 0.06), (xp, 0, zb - 0.12), 0.045, mat='titanium', segs=8)
+            mb.box((WING_L - 0.3, 0.34, 0.3), loc=(xc, 0, zb), mat='paint_grey')         # root beam
+            for sy in (-1, 1):                                 # coolant manifolds along it, and risers from the service loop
+                mb.rod((WING_X0 + 0.3, sy * 0.215, zb), (WING_X0 + WING_L - 0.3, sy * 0.215, zb), 0.045, mat='steel_satin', segs=10)
+                mb.tube([(1.5, sy * 0.3, 0.02), (1.5, sy * 0.3, zb - 0.3), (1.5, sy * 0.215, zb)], 0.035, mat='steel', segs=8, fillet=0.1)
+            for j in range(WING_PANELS):
+                zc = WING_Z0 + WING_PANEL * (j + 0.5)
+                mb.box((WING_L, 0.2, WING_PANEL - 0.06), loc=(xc, 0, zc), mat='paint_grey')
+                for sz in (-1, 1):
+                    mb.box((WING_L + 0.04, 0.24, 0.05), loc=(xc, 0, zc + sz * (WING_PANEL / 2 - 0.03)), mat='alu')
+                for sx in (-1, 1):
+                    mb.box((0.05, 0.24, WING_PANEL - 0.06), loc=(xc + sx * WING_L / 2, 0, zc), mat='alu')
+                for sy in (-1, 1):                             # radiating tiles on both faces
+                    for i in range(nx):
+                        for q in range(4):
+                            mb.box((0.46, 0.016, 0.42), loc=(WING_X0 + 0.25 + 0.5 * i, sy * 0.108, zc + (q - 1.5) * 0.46), mat='radar_face')
+                zh = WING_Z0 + WING_PANEL * j                  # hinge line under this panel, with the harness across it
+                side = 1 if j % 2 else -1
+                for q in range(5):
+                    xh = WING_X0 + 0.6 + q * (WING_L - 1.2) / 4
+                    mb.cyl(0.045, 0.3, loc=(xh, side * 0.13, zh), axis=X, mat='steel', segs=10)
+                    mb.tube([(xh + 0.3, side * 0.13, zh - 0.12), (xh + 0.3, side * 0.2, zh), (xh + 0.3, side * 0.13, zh + 0.12)], 0.018,
+                            mat='braid', segs=6, fillet=0.05)
+            ztop = WING_Z0 + WING_PANEL * WING_PANELS
+            mb.box((WING_L, 0.24, 0.05), loc=(xc, 0, ztop + 0.0), mat='hazard')
+            mb.pop()
+            zs = (A + 0.04 + zb) * (1 if k == 2 else -1)
+            mb.text(f"JAMMING ARRAY {tag}     DANGER   HIGH POWER RF", 0.085, matrix=T((xc, 0.172, zs)) @ TXT_PORT, mat='stencil_white')
+            mb.text(f"JAMMING ARRAY {tag}     DANGER   HIGH POWER RF", 0.085, matrix=T((xc, -0.172, zs)) @ TXT_STBD, mat='stencil_white')
+            mb.build(parent=mount)
+            ship.must_shadow(f"array wing {tag} tip", self.station(WING_X0), A + 0.04 + ztop + 0.05)
 
 
 # ---- the nose dish -------------------------------------------------------------------------------------------
@@ -696,7 +859,10 @@ def build(variant="standard", deploy=1.0, plume=False, dish_yaw=0.0, dish_pitch=
     spine = ship.add(Spine(bays=SPINE_BAYS, panels=[k + 2 - STANDOFF for k in range(SPINE_BAYS)], deploy=deploy,
                            standoff=STANDOFF))
     trunk = ship.add(Trunk(deploy=deploy, first_bay=SPINE_BAYS + 1))
+    pods = {n: m for n, m in ship.mounts.items() if n.startswith("ThrusterPod_Fwd")}
     tanks = ship.add(TankCluster(banks=1, width=TANK_WIDTH, bulkhead=False))
+    ship.mounts.update(pods)          # the forward pods stay on the trunk: on the cage's forward frame they would fire into the shade
+    shade(ship, tanks)
     signals = ship.add(SignalsModule(deploy=deploy), gap=ADAPTER)
     forward_adapter(ship, tanks, signals.x)
     ship.add(NoseDish(yaw=dish_yaw, pitch=dish_pitch))
@@ -754,6 +920,12 @@ def cameras(ship):
     t = ship.part("Tanks")
     xm = t.x + t.length / 2 + 1.4
     cams["tanks"] = ((xm - 21, -30, 15), (xm, 0, 0), 40)
+    sx = ship.part("SignalsModule").x
+    cams["shade"] = ((sx - 34, -30, 17), (sx - 2, 0, 0), 40)
+    cams["booms"] = ((sx + 46, -52, 30), (sx + 2, 0, 0), 45)
+    cams["wings"] = ((sx - 6, -21, 10), (sx + 3.5, 0, 2.0), 40)
+    cams["d_tip"] = ((sx + 5.2, -18.6, 16.9), (sx + 1.5, -15.1, 15.3), 50)
+    cams["d_wing"] = ((sx + 9.5, -9.0, 6.5), (sx + 3.5, 0, 3.4), 35)
     return cams, FIT
 
 
@@ -765,6 +937,8 @@ def views(ship):
     return [
         {"name": "Dish", "pos": [108 + d, -34, 18], "tgt": [76 + d, 0, 0]},
         {"name": "Dish gimbal", "pos": [70.5 + d, -6.5, 3.6], "tgt": [74.6 + d, 0, 0]},
+        {"name": "Shade", "pos": [ship.part("SignalsModule").x - 34, -30, 17], "tgt": [ship.part("SignalsModule").x - 2, 0, 0]},
+        {"name": "Array wings", "pos": [ship.part("SignalsModule").x - 6, -21, 10], "tgt": [ship.part("SignalsModule").x + 3.5, 0, 2.0]},
         {"name": "Signals module", "pos": [76.5 + d, -13.5, 8.5], "tgt": [68.5 + d, 0, 0]},
         {"name": "Tanks", "pos": [xm - 21, -30, 15], "tgt": [xm, 0, 0]},
         {"name": "Radiators", "pos": [40, -30, 15], "tgt": [58, 0, 0]},
@@ -776,8 +950,8 @@ def views(ship):
 # the sets of stills tools/render_all.sh makes: set -> [(file prefix, deploy, cameras)]
 STILLS = {
     "wide": [
-        ("cruise", 1.0, ["hero_front", "hero_rear", "side", "top", "dish", "dish_back", "module", "tanks", "trunk", "truss"]),
+        ("cruise", 1.0, ["hero_front", "hero_rear", "side", "top", "dish", "dish_back", "module", "tanks", "shade", "booms", "wings", "trunk", "truss"]),
         ("combat", 0.0, ["combat", "module"]),
     ],
-    "close": [("detail", 1.0, ["d_feed", "d_gimbal", "d_hub", "d_rim", "d_jammer", "d_farm"])],
+    "close": [("detail", 1.0, ["d_feed", "d_gimbal", "d_hub", "d_rim", "d_jammer", "d_farm", "d_tip", "d_wing"])],
 }

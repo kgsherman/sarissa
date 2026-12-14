@@ -5,7 +5,7 @@ browser. It is a port of the three.js viewer in `../viz`: same models, same cont
 
 ## Run it
 
-**Live:** https://kgsherman.github.io/sarissa/ (about 66 MB to load: 39.5 MB engine, 26.5 MB models and
+**Live:** https://kgsherman.github.io/sarissa/ (about 78 MB to load: 39.5 MB engine, 38 MB models and
 code).
 
 **Locally in the browser:** build the web export, then serve it:
