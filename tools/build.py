@@ -83,8 +83,11 @@ if bloom > 0:
 ship = definition.build(variant=variant, deploy=deploy, plume=plume > 0, **options)
 
 bad = ship.shadow_report()
-print(f"INFO shadow-cone check: {len(ship._in_shadow) - len(bad)}/{len(ship._in_shadow)} points inside"
-      + ("".join(f"\n  OUTSIDE: {l} at x={x:.1f} m reaches r={r:.2f} m, cone allows {a:.2f} m" for l, x, r, a in bad)))
+if ship.plasma_x is None:
+    print("INFO shadow-cone check: no reactor aboard, nothing to check")
+else:
+    print(f"INFO shadow-cone check: {len(ship._in_shadow) - len(bad)}/{len(ship._in_shadow)} points inside"
+          + ("".join(f"\n  OUTSIDE: {l} at x={x:.1f} m reaches r={r:.2f} m, cone allows {a:.2f} m" for l, x, r, a in bad)))
 print(f"INFO built in {time.time() - t0:.1f}s, objects={len(bpy.data.objects)}, "
       f"faces={sum(len(m.polygons) for m in bpy.data.meshes)}")
 pts = ship.points()

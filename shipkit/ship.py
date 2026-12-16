@@ -131,7 +131,11 @@ class Ship:
         self._in_shadow.append((label, x, r))
 
     def shadow_report(self):
-        """[(label, x, r, allowed radius)] for every declared point that sticks out of the cone."""
+        """[(label, x, r, allowed radius)] for every declared point that sticks out of the cone.
+        A ship with no reactor has no cone and nothing to report; one with a reactor and no shield
+        has every point outside."""
+        if self.plasma_x is None:
+            return []
         if self.shadow_slope is None:
             return [(l, x, r, 0.0) for (l, x, r) in self._in_shadow]
         return [(l, x, r, self.shadow_radius(x)) for (l, x, r) in self._in_shadow if r > self.shadow_radius(x)]

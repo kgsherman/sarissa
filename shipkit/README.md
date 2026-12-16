@@ -61,6 +61,10 @@ thickness). Units put on a mount that a scaled part publishes come out at that s
 
 ## The parts
 
+These are the fusion line ships' hardware (`DESIGN_LANGUAGE.md` section 2). A ship of another family,
+a chemical stage for example, uses the same framework, toolkit and materials and writes its own
+parts; the units and `single_tank` go on any frame.
+
 Lengths are along the axis. "Expects" is what the part assumes about its neighbours.
 
 | Part | Module | Length | Parameters | Publishes | Expects |
@@ -118,7 +122,8 @@ class NoseCap(Part):
 - **Convert to ship coordinates only when publishing**: `ship.mounts[name] = self.frame(local_frame)`,
   `self.station(x)`.
 - **Declare what must stay in the reactor's shadow**: `ship.must_shadow(label, self.station(x), radius)`
-  for the widest points.
+  for the widest points. On a ship with no reactor (no `FusionEngine`) there is no cone and the build
+  reports nothing.
 - **Things that fold** append `(objects, pose)` to `ship.anim`, where `pose(d)` sets them for
   deployment `d` from 0 to 1. `radiators.build_array` does this for you.
 - **Things a viewer can turn** append a control to `ship.controls` (see `parts/turret.py`).
@@ -172,7 +177,7 @@ material would need a shader in both viewers.
 
 ## After changing the kit
 
-The Sarissa must still come out the same unless you meant to change it:
+Every saved ship must still come out the same unless you meant to change it. For the Sarissa:
 
 ```
 blender --background --factory-startup ships/sarissa/sarissa_standard.blend --python tools/fingerprint.py -- before.json
@@ -181,5 +186,6 @@ blender --background --factory-startup ships/sarissa/sarissa_standard.blend --py
 python tools/fingerprint.py --compare before.json after.json
 ```
 
-and the same for `--variant long`. Then rebuild the example tender, which exercises the parts in a
-different arrangement.
+and the same for `--variant long` and for `--ship peltast`. To check without touching the committed
+files, give `--save` a path outside the repository and fingerprint that. Then rebuild the example
+tender, which exercises the parts in a different arrangement.

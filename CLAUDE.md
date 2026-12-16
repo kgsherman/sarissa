@@ -7,7 +7,9 @@ same language.
 
 ## Read first
 
-1. `DESIGN_LANGUAGE.md`: the rules every ship follows. Read it before designing anything.
+1. `DESIGN_LANGUAGE.md`: the rules, in three layers: what holds for every ship, what depends on the
+   ship (a reactor, a crew, a chemical engine), and what belongs to one family of ships. Read it
+   before designing anything.
 2. `shipkit/README.md`: how the code is used (ship definitions, parts, toolkit, tools).
 3. `ships/sarissa/DESIGN.md`: one ship worked through, with numbers and sources.
 4. `ships/example_tender/ship.py`: the shortest complete ship definition, to copy.
@@ -28,11 +30,18 @@ same language.
 - **Research and plan before modelling.** Work out the design from real hardware and first-order
   physics, write it down (the ship's `DESIGN.md`, with sources), then build.
 - **Fusion power and fusion rockets are the only invented technology.** Everything else is current or
-  near-future engineering. Uncrewed.
+  near-future engineering.
+- **The world is wider than the Sarissa.** Not every ship has a fusion engine: a ship uses the
+  propulsion and power its job needs (a chemical stage for a fast cislunar transfer, for example),
+  and its design document says which gap in the fusion drive's abilities it fills. Ships are
+  uncrewed unless the job needs people; a crewed ship says what they are for.
+- **Do not apply one family's rules to another.** The shadow cone, the stowing radiators and the
+  engine-to-nose anatomy belong to ships with a reactor. `DESIGN_LANGUAGE.md` section 2 says which
+  rules a ship takes on, and the design document states them.
 - **The look is ultrarealistic and grounded:** it should look like it could be built today. Every
   added part needs a physical reason, stated in the design document.
 - **No fixed hull width.** A section may be as wide as its job needs, as long as it stays inside the
-  shadow cone and the design document says why.
+  shadow cone (on a ship with a reactor) and the design document says why.
 - **One pass at a time.** The Sarissa was done as design, then geometry detail, then materials, then
   section-by-section revisions, each reviewed before the next. Do the same.
 - **When offering alternatives, expect to keep both.** Build them as variants of one definition, not
@@ -60,10 +69,11 @@ result** (Read the PNG) before going on.
 
 ## Rules that have bitten before
 
-- **Prove kit changes did not move the Sarissa.** Fingerprint before and after
-  (`tools/fingerprint.py`, see `shipkit/README.md`). Both variants.
-- **Both Sarissa variants are kept.** Any change to the ship is built, checked and re-rendered for
-  `standard` and `long`.
+- **Prove kit changes did not move any saved ship.** Fingerprint before and after
+  (`tools/fingerprint.py`, see `shipkit/README.md`): every ship with a saved `.blend`, every variant
+  (today the Sarissa `standard` and `long`, and the Peltast).
+- **Variants are kept.** Any change to a ship is built, checked and re-rendered for each of its
+  variants (the Sarissa has `standard` and `long`).
 - **After changing a ship, re-export to both viewers** or they go stale, and redeploy the site if the
   Godot viewer changed.
 - **Check viewers in motion, not only in stills.** Speckle and shimmer do not show in a screenshot.
@@ -84,11 +94,15 @@ result** (Read the PNG) before going on.
 
 ## Adding a ship
 
-1. Write `ships/<key>/DESIGN.md`: mission, sizing, reference hardware, the stack.
+1. Write `ships/<key>/DESIGN.md`: mission, which rules of `DESIGN_LANGUAGE.md` section 2 apply and
+   which family it belongs to, sizing, reference hardware, the stack.
 2. Copy `ships/example_tender/ship.py` to `ships/<key>/ship.py`; set the stack, dimensions and mounts.
+   The library parts are the fusion line ships' hardware; a ship of another kind keeps the file's
+   shape and writes its own parts.
 3. Write any new parts in that file with the toolkit. Move a part into `shipkit/parts/` once a second
    ship uses it.
-4. Build, render wide and close views, fix, repeat. Check the shadow-cone report in the build output.
+4. Build, render wide and close views, fix, repeat. On a ship with a reactor, check the shadow-cone
+   report in the build output.
 5. Add `cameras`, `views` and `STILLS` when the design has settled, then `render_all.sh`.
 6. To show it in the viewers, save it (`--save auto`) and add its key to the ship list
    (`sh viz/tools/export_all.sh sarissa <key>`, `SHIPS="sarissa <key>" sh viz_godot/tools/build_all.sh`).
